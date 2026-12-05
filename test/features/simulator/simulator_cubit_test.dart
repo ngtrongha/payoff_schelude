@@ -1,15 +1,15 @@
 import 'package:car_payoff_tracker/core/engine/payoff_calculator.dart';
-import 'package:car_payoff_tracker/core/repositories/local_demo_payoff_repository.dart';
 import 'package:car_payoff_tracker/features/simulator/bloc/simulator_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/fake_payoff_repository.dart';
 
 void main() {
   group('SimulatorCubit', () {
     test('updates simulated payoff month and interestSaved across all 4 sliders',
         () async {
       final now = DateTime(2026, 12, 5);
-      final repo = LocalDemoPayoffRepository.inMemory(seedReferenceDate: now);
-      final bundle = await repo.loadBundle();
+      final bundle = buildTestLoanBundle(startDate: now);
       const calc = PayoffCalculator();
       final live = calc.calculateFromBundle(bundle, asOfDate: now);
 
@@ -40,7 +40,6 @@ void main() {
       );
 
       await cubit.close();
-      await repo.dispose();
     });
   });
 }

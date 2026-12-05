@@ -1,29 +1,24 @@
-﻿import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
+﻿import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/models/models.dart';
-import '../../../../core/repositories/repository_manager.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/theme_cubit.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/hairline_card.dart';
-import '../../../auth/presentation/supabase_auth_sheet.dart';
+import '../../../auth/bloc/auth_bloc.dart';
+import '../../../auth/bloc/auth_event.dart';
 import '../../bloc/loan_config_bloc.dart';
 import '../../bloc/loan_config_event.dart';
 
 class SettingsTab extends StatelessWidget {
-  const SettingsTab({
-    super.key,
-    required this.bundle,
-    required this.repositoryManager,
-  });
+  const SettingsTab({super.key, required this.bundle});
 
   final PayoffDataBundle bundle;
-  final RepositoryManager repositoryManager;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +28,7 @@ class SettingsTab extends StatelessWidget {
       ..sort((a, b) => a.effectiveMonth.compareTo(b.effectiveMonth));
     final cards = bundle.cardInstallments;
     final themeMode = context.watch<ThemeCubit>().state;
-    final isCloudSynced = repositoryManager.repository.isCloudSynced;
+    final userEmail = context.watch<AuthBloc>().state.user?.email ?? '';
 
     final feeSummary = loan.prepaymentFeeRules
         .map((r) => AppFormatters.formatPercent(r.feePercent, decimals: 0))
@@ -70,7 +65,11 @@ class SettingsTab extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              _ConfigRow(label: 'Tên xe', value: loan.vehicleName, isMono: false),
+              _ConfigRow(
+                label: 'Tên xe',
+                value: loan.vehicleName,
+                isMono: false,
+              ),
               _ConfigRow(
                 label: 'Khoản nợ gốc',
                 value: AppFormatters.formatVnd(loan.principal),
@@ -231,6 +230,19 @@ class SettingsTab extends StatelessWidget {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
+                  TextButton.icon(
+                    key: const Key('add_card_installment_button'),
+                    onPressed: () => _showCardDialog(
+                      context,
+                      userId: loan.userId,
+                      defaultStartDate: loan.startDate,
+                    ),
+                    icon: Icon(LucideIcons.plus, size: 15, color: palette.accent),
+                    label: Text(
+                      'Thêm thẻ',
+                      style: TextStyle(color: palette.accent, fontSize: 13),
+                    ),
+                  ),
                   IconButton(
                     onPressed: () => _showOperatingCostDialog(context, loan),
                     icon: Icon(
@@ -243,16 +255,84 @@ class SettingsTab extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              for (final card in cards)
-                _ConfigRow(
-                  label: 'Thẻ ${card.cardName}',
-                  value:
-                      '${AppFormatters.formatVndCompact(card.totalAmount)}/${card.termMonths}T (${AppFormatters.formatPercent(card.conversionFee, decimals: 2)})',
-                  onTap: () => _showCardDialog(context, card: card),
-                ),
+              if (cards.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Text(
+                    'Chưa có thẻ trả góp',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                )
+              else
+                for (final card in cards)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: palette.raised,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: palette.hairline),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                card.cardName,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${AppFormatters.formatVnd(card.totalAmount)} / ${card.termMonths}T · Phí ${AppFormatters.formatPercent(card.conversionFee, decimals: 2)}',
+                                style: AppTypography.mono(
+                                  context,
+                                  fontSize: 12,
+                                  color: palette.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => _showCardDialog(
+                            context,
+                            userId: loan.userId,
+                            defaultStartDate: loan.startDate,
+                            existing: card,
+                          ),
+                          icon: Icon(
+                            LucideIcons.pencil,
+                            size: 16,
+                            color: palette.textSecondary,
+                          ),
+                          tooltip: 'Sửa thẻ',
+                        ),
+                        IconButton(
+                          onPressed: () => context.read<LoanConfigBloc>().add(
+                            LoanConfigEvent.deleteCardInstallment(card.id),
+                          ),
+                          icon: Icon(
+                            LucideIcons.trash2,
+                            size: 16,
+                            color: palette.textMuted,
+                          ),
+                          tooltip: 'Xóa thẻ',
+                        ),
+                      ],
+                    ),
+                  ),
               _ConfigRow(
                 label: 'Nuôi xe cố định',
-                value: '${AppFormatters.formatVnd(loan.monthlyMaintenance)}/tháng',
+                value:
+                    '${AppFormatters.formatVnd(loan.monthlyMaintenance)}/tháng',
               ),
               _ConfigRow(
                 label: 'BH thân vỏ (từ T${loan.bodyInsuranceStartMonth})',
@@ -274,7 +354,7 @@ class SettingsTab extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Giao diện & Đồng bộ',
+                'Giao diện & Tài khoản',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 12),
@@ -320,80 +400,73 @@ class SettingsTab extends StatelessWidget {
               const SizedBox(height: 12),
               Divider(color: palette.hairline),
               const SizedBox(height: 12),
-              InkWell(
-                onTap: () => SupabaseAuthSheet.show(
-                  context,
-                  repositoryManager: repositoryManager,
-                ),
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Đồng bộ Supabase',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Tài khoản Supabase',
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
+                        if (userEmail.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            userEmail,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: palette.accent,
+                        ),
                       ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: isCloudSynced
-                                    ? palette.accent
-                                    : palette.textMuted,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                repositoryManager.repository.syncStatusLabel,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                  color: isCloudSynced
-                                      ? palette.accent
-                                      : palette.textPrimary,
-                                ),
-                              ),
-                            ),
-                          ],
+                      const SizedBox(width: 6),
+                      Text(
+                        'Đang đồng bộ',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: palette.accent,
                         ),
                       ),
                     ],
                   ),
-                ),
+                ],
               ),
-              if (!isCloudSynced) ...[
-                const SizedBox(height: 10),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton.icon(
-                    onPressed: () =>
-                        repositoryManager.repository.resetDemoData(),
-                    icon: Icon(
-                      LucideIcons.rotateCcw,
-                      size: 14,
-                      color: palette.textMuted,
-                    ),
-                    label: Text(
-                      'Khôi phục dữ liệu mẫu',
-                      style: TextStyle(fontSize: 12, color: palette.textMuted),
+              const SizedBox(height: 14),
+              SizedBox(
+                height: 44,
+                child: OutlinedButton.icon(
+                  key: const Key('settings_sign_out_button'),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: palette.raised,
+                    foregroundColor: palette.negative,
+                    side: BorderSide(color: palette.hairline),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
                     ),
                   ),
+                  onPressed: () => context.read<AuthBloc>().add(
+                    const AuthEvent.signOutRequested(),
+                  ),
+                  icon: const Icon(LucideIcons.logOut, size: 16),
+                  label: const Text('Đăng xuất'),
                 ),
-              ],
+              ),
             ],
           ),
         ),
@@ -420,6 +493,15 @@ class SettingsTab extends StatelessWidget {
       text: loan.savingsInterestRate.toString(),
     );
 
+    double feeAt(int idx) => idx < loan.prepaymentFeeRules.length
+        ? loan.prepaymentFeeRules[idx].feePercent
+        : 0.0;
+
+    final fee1Ctrl = TextEditingController(text: feeAt(0).toString());
+    final fee2Ctrl = TextEditingController(text: feeAt(1).toString());
+    final fee3Ctrl = TextEditingController(text: feeAt(2).toString());
+    final fee4Ctrl = TextEditingController(text: feeAt(3).toString());
+
     final bloc = context.read<LoanConfigBloc>();
     await showDialog<void>(
       context: context,
@@ -431,7 +513,7 @@ class SettingsTab extends StatelessWidget {
             children: [
               TextField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Tên xe'),
+                decoration: const InputDecoration(labelText: 'Tên xe / Khoản vay'),
               ),
               const SizedBox(height: 10),
               TextField(
@@ -479,6 +561,56 @@ class SettingsTab extends StatelessWidget {
                   labelText: 'Lãi suất tiết kiệm Quỹ (%/năm)',
                 ),
               ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: fee1Ctrl,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(labelText: 'Phí N1 (%)'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: fee2Ctrl,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(labelText: 'Phí N2 (%)'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: fee3Ctrl,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(labelText: 'Phí N3 (%)'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: fee4Ctrl,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Phí N4+ (%)',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
@@ -503,6 +635,35 @@ class SettingsTab extends StatelessWidget {
 
               if (principal <= 0 || term <= 0) return;
 
+              double parseFee(TextEditingController c, double fallback) =>
+                  double.tryParse(c.text.replaceAll(',', '.')) ?? fallback;
+
+              final rules = <PrepaymentFeeRule>[
+                PrepaymentFeeRule(
+                  fromMonth: 1,
+                  toMonth: 12,
+                  feePercent: parseFee(fee1Ctrl, 0.0),
+                ),
+                if (term > 12)
+                  PrepaymentFeeRule(
+                    fromMonth: 13,
+                    toMonth: 24,
+                    feePercent: parseFee(fee2Ctrl, 0.0),
+                  ),
+                if (term > 24)
+                  PrepaymentFeeRule(
+                    fromMonth: 25,
+                    toMonth: 36,
+                    feePercent: parseFee(fee3Ctrl, 0.0),
+                  ),
+                if (term > 36)
+                  PrepaymentFeeRule(
+                    fromMonth: 37,
+                    toMonth: term,
+                    feePercent: parseFee(fee4Ctrl, 0.0),
+                  ),
+              ];
+
               bloc.add(
                 LoanConfigEvent.updateLoanConfig(
                   loan.copyWith(
@@ -514,6 +675,7 @@ class SettingsTab extends StatelessWidget {
                     initialSavings: initSav,
                     expectedMonthlyNetIncome: expInc,
                     savingsInterestRate: savRate,
+                    prepaymentFeeRules: rules,
                   ),
                 ),
               );
@@ -536,7 +698,7 @@ class SettingsTab extends StatelessWidget {
       text: (existing?.effectiveMonth ?? 13).toString(),
     );
     final rateCtrl = TextEditingController(
-      text: (existing?.annualRate ?? 14.5).toString(),
+      text: (existing?.annualRate ?? 0.0).toString(),
     );
     final noteCtrl = TextEditingController(text: existing?.note ?? '');
     final bloc = context.read<LoanConfigBloc>();
@@ -613,46 +775,66 @@ class SettingsTab extends StatelessWidget {
 
   Future<void> _showCardDialog(
     BuildContext context, {
-    required CardInstallment card,
+    required String userId,
+    required DateTime defaultStartDate,
+    CardInstallment? existing,
   }) async {
+    final nameCtrl = TextEditingController(text: existing?.cardName ?? '');
     final amountCtrl = TextEditingController(
-      text: card.totalAmount.round().toString(),
+      text: existing == null ? '' : existing.totalAmount.round().toString(),
     );
-    final termCtrl = TextEditingController(text: card.termMonths.toString());
-    final feeCtrl = TextEditingController(text: card.conversionFee.toString());
+    final termCtrl = TextEditingController(
+      text: (existing?.termMonths ?? 12).toString(),
+    );
+    final feeCtrl = TextEditingController(
+      text: (existing?.conversionFee ?? 0.0).toString(),
+    );
     final bloc = context.read<LoanConfigBloc>();
 
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Cập nhật thẻ ${card.cardName}'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: amountCtrl,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(labelText: 'Tổng tiền góp (VNĐ)'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: termCtrl,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(labelText: 'Số tháng góp'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: feeCtrl,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
+        title: Text(
+          existing == null
+              ? 'Thêm thẻ trả góp'
+              : 'Cập nhật thẻ ${existing.cardName}',
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameCtrl,
+                decoration: const InputDecoration(labelText: 'Tên thẻ'),
               ),
-              decoration: const InputDecoration(
-                labelText: 'Phí chuyển đổi tháng 1 (%)',
+              const SizedBox(height: 10),
+              TextField(
+                controller: amountCtrl,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: const InputDecoration(
+                  labelText: 'Tổng tiền góp (VNĐ)',
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 10),
+              TextField(
+                controller: termCtrl,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: const InputDecoration(labelText: 'Số tháng góp'),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: feeCtrl,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'Phí chuyển đổi tháng 1 (%)',
+                ),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -661,19 +843,23 @@ class SettingsTab extends StatelessWidget {
           ),
           FilledButton(
             onPressed: () {
-              final amt = double.tryParse(amountCtrl.text) ?? card.totalAmount;
-              final term = int.tryParse(termCtrl.text) ?? card.termMonths;
+              final name = nameCtrl.text.trim();
+              final amt = double.tryParse(amountCtrl.text) ?? 0.0;
+              final term = int.tryParse(termCtrl.text) ?? 0;
               final fee =
-                  double.tryParse(feeCtrl.text.replaceAll(',', '.')) ??
-                  card.conversionFee;
-              if (amt <= 0 || term <= 0) return;
+                  double.tryParse(feeCtrl.text.replaceAll(',', '.')) ?? 0.0;
+              if (name.isEmpty || amt <= 0 || term <= 0) return;
 
               bloc.add(
                 LoanConfigEvent.saveCardInstallment(
-                  card.copyWith(
+                  CardInstallment(
+                    id: existing?.id ?? const Uuid().v4(),
+                    userId: userId,
+                    cardName: name,
                     totalAmount: amt,
                     termMonths: term,
                     conversionFee: fee,
+                    startDate: existing?.startDate ?? defaultStartDate,
                   ),
                 ),
               );
@@ -792,7 +978,6 @@ class _ConfigRow extends StatelessWidget {
     this.isMono = true,
     this.valueColor,
     this.showDivider = true,
-    this.onTap,
   });
 
   final String label;
@@ -800,47 +985,42 @@ class _ConfigRow extends StatelessWidget {
   final bool isMono;
   final Color? valueColor;
   final bool showDivider;
-  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
     return Column(
       children: [
-        InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(6),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    label,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    value,
-                    textAlign: TextAlign.right,
-                    style: isMono
-                        ? AppTypography.mono(
-                            context,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            color: valueColor ?? palette.textPrimary,
-                          )
-                        : TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: valueColor ?? palette.textPrimary,
-                          ),
-                  ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  value,
+                  textAlign: TextAlign.right,
+                  style: isMono
+                      ? AppTypography.mono(
+                          context,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: valueColor ?? palette.textPrimary,
+                        )
+                      : TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: valueColor ?? palette.textPrimary,
+                        ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
         if (showDivider) Divider(color: palette.hairline),

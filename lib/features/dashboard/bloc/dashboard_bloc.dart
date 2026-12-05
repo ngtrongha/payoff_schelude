@@ -12,17 +12,11 @@ import 'dashboard_state.dart';
 /// instantaneously whenever savings, transactions, or rates change.
 class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   DashboardBloc({
-    required PayoffRepository repository,
+    required this._repository,
     this._calculator = const PayoffCalculator(),
     DateTime Function()? nowProvider,
-  }) : _repository = repository,
-       _nowProvider = nowProvider ?? DateTime.now,
-       super(
-         DashboardState(
-           isCloudSynced: repository.isCloudSynced,
-           syncStatusLabel: repository.syncStatusLabel,
-         ),
-       ) {
+  }) : _nowProvider = nowProvider ?? DateTime.now,
+       super(const DashboardState()) {
     on<DashboardEvent>(_onEvent);
     _subscription = _repository.watchBundle().listen(
       (bundle) => add(DashboardEvent.bundleUpdated(bundle)),
@@ -32,7 +26,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   final PayoffRepository _repository;
   final PayoffCalculator _calculator;
   final DateTime Function() _nowProvider;
-  StreamSubscription<PayoffDataBundle>? _subscription;
+  StreamSubscription<PayoffDataBundle?>? _subscription;
 
   Future<void> _onEvent(
     DashboardEvent event,
@@ -42,6 +36,18 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       started: () => _loadAndCompute(emit, showLoading: state.bundle == null),
       refreshed: () => _loadAndCompute(emit, showLoading: false),
       bundleUpdated: (bundle) async {
+        if (bundle == null) {
+          emit(
+            state.copyWith(
+              isLoading: false,
+              needsLoanSetup: true,
+              bundle: null,
+              projection: null,
+              errorMessage: null,
+            ),
+          );
+          return;
+        }
         final projection = _calculator.calculateFromBundle(
           bundle,
           asOfDate: _nowProvider(),
@@ -49,13 +55,26 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         emit(
           state.copyWith(
             isLoading: false,
+            needsLoanSetup: false,
             bundle: bundle,
             projection: projection,
             errorMessage: null,
-            isCloudSynced: _repository.isCloudSynced,
-            syncStatusLabel: _repository.syncStatusLabel,
           ),
         );
+      },
+      deleteTransaction: (id) async {
+        try {
+          await _repository.deleteTransaction(id);
+        } catch (error) {
+          emit(state.copyWith(errorMessage: error.toString()));
+        }
+      },
+      deleteSavingsLog: (id) async {
+        try {
+          await _repository.deleteSavingsLog(id);
+        } catch (error) {
+          emit(state.copyWith(errorMessage: error.toString()));
+        }
       },
     );
   }
@@ -69,6 +88,18 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     }
     try {
       final bundle = await _repository.loadBundle();
+      if (bundle == null) {
+        emit(
+          state.copyWith(
+            isLoading: false,
+            needsLoanSetup: true,
+            bundle: null,
+            projection: null,
+            errorMessage: null,
+          ),
+        );
+        return;
+      }
       final projection = _calculator.calculateFromBundle(
         bundle,
         asOfDate: _nowProvider(),
@@ -76,11 +107,10 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       emit(
         state.copyWith(
           isLoading: false,
+          needsLoanSetup: false,
           bundle: bundle,
           projection: projection,
           errorMessage: null,
-          isCloudSynced: _repository.isCloudSynced,
-          syncStatusLabel: _repository.syncStatusLabel,
         ),
       );
     } catch (error) {

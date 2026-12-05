@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DashboardState {
 
- bool get isLoading; PayoffDataBundle? get bundle; PayoffProjection? get projection; String? get errorMessage; bool get isCloudSynced; String get syncStatusLabel;
+ bool get isLoading; bool get needsLoanSetup; PayoffDataBundle? get bundle; PayoffProjection? get projection; String? get errorMessage;
 /// Create a copy of DashboardState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $DashboardStateCopyWith<DashboardState> get copyWith => _$DashboardStateCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as DashboardState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardState&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.bundle, _this.bundle) || other.bundle == _this.bundle)&&(identical(other.projection, _this.projection) || other.projection == _this.projection)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage)&&(identical(other.isCloudSynced, _this.isCloudSynced) || other.isCloudSynced == _this.isCloudSynced)&&(identical(other.syncStatusLabel, _this.syncStatusLabel) || other.syncStatusLabel == _this.syncStatusLabel));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardState&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.needsLoanSetup, _this.needsLoanSetup) || other.needsLoanSetup == _this.needsLoanSetup)&&(identical(other.bundle, _this.bundle) || other.bundle == _this.bundle)&&(identical(other.projection, _this.projection) || other.projection == _this.projection)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DashboardState;
-  return Object.hash(runtimeType,_this.isLoading,_this.bundle,_this.projection,_this.errorMessage,_this.isCloudSynced,_this.syncStatusLabel);
+  return Object.hash(runtimeType,_this.isLoading,_this.needsLoanSetup,_this.bundle,_this.projection,_this.errorMessage);
 }
 
 @override
 String toString() {
   final _this = this as DashboardState;
-  return 'DashboardState(isLoading: ${_this.isLoading}, bundle: ${_this.bundle}, projection: ${_this.projection}, errorMessage: ${_this.errorMessage}, isCloudSynced: ${_this.isCloudSynced}, syncStatusLabel: ${_this.syncStatusLabel})';
+  return 'DashboardState(isLoading: ${_this.isLoading}, needsLoanSetup: ${_this.needsLoanSetup}, bundle: ${_this.bundle}, projection: ${_this.projection}, errorMessage: ${_this.errorMessage})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $DashboardStateCopyWith<$Res>  {
   factory $DashboardStateCopyWith(DashboardState value, $Res Function(DashboardState) _then) = _$DashboardStateCopyWithImpl;
 @useResult
 $Res call({
- bool isLoading, PayoffDataBundle? bundle, PayoffProjection? projection, String? errorMessage, bool isCloudSynced, String syncStatusLabel
+ bool isLoading, bool needsLoanSetup, PayoffDataBundle? bundle, PayoffProjection? projection, String? errorMessage
 });
 
 
@@ -68,15 +68,14 @@ class _$DashboardStateCopyWithImpl<$Res>
 
 /// Create a copy of DashboardState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? isLoading = null,Object? bundle = freezed,Object? projection = freezed,Object? errorMessage = freezed,Object? isCloudSynced = null,Object? syncStatusLabel = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? isLoading = null,Object? needsLoanSetup = null,Object? bundle = freezed,Object? projection = freezed,Object? errorMessage = freezed,}) {
   return _then(DashboardState(
 isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
+as bool,needsLoanSetup: null == needsLoanSetup ? _self.needsLoanSetup : needsLoanSetup // ignore: cast_nullable_to_non_nullable
 as bool,bundle: freezed == bundle ? _self.bundle : bundle // ignore: cast_nullable_to_non_nullable
 as PayoffDataBundle?,projection: freezed == projection ? _self.projection : projection // ignore: cast_nullable_to_non_nullable
 as PayoffProjection?,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
-as String?,isCloudSynced: null == isCloudSynced ? _self.isCloudSynced : isCloudSynced // ignore: cast_nullable_to_non_nullable
-as bool,syncStatusLabel: null == syncStatusLabel ? _self.syncStatusLabel : syncStatusLabel // ignore: cast_nullable_to_non_nullable
-as String,
+as String?,
   ));
 }
 /// Create a copy of DashboardState
@@ -185,10 +184,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isLoading,  PayoffDataBundle? bundle,  PayoffProjection? projection,  String? errorMessage,  bool isCloudSynced,  String syncStatusLabel)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isLoading,  bool needsLoanSetup,  PayoffDataBundle? bundle,  PayoffProjection? projection,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DashboardState() when $default != null:
-return $default(_that.isLoading,_that.bundle,_that.projection,_that.errorMessage,_that.isCloudSynced,_that.syncStatusLabel);case _:
+return $default(_that.isLoading,_that.needsLoanSetup,_that.bundle,_that.projection,_that.errorMessage);case _:
   return orElse();
 
 }
@@ -206,10 +205,10 @@ return $default(_that.isLoading,_that.bundle,_that.projection,_that.errorMessage
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isLoading,  PayoffDataBundle? bundle,  PayoffProjection? projection,  String? errorMessage,  bool isCloudSynced,  String syncStatusLabel)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isLoading,  bool needsLoanSetup,  PayoffDataBundle? bundle,  PayoffProjection? projection,  String? errorMessage)  $default,) {final _that = this;
 switch (_that) {
 case _DashboardState():
-return $default(_that.isLoading,_that.bundle,_that.projection,_that.errorMessage,_that.isCloudSynced,_that.syncStatusLabel);case _:
+return $default(_that.isLoading,_that.needsLoanSetup,_that.bundle,_that.projection,_that.errorMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -226,10 +225,10 @@ return $default(_that.isLoading,_that.bundle,_that.projection,_that.errorMessage
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isLoading,  PayoffDataBundle? bundle,  PayoffProjection? projection,  String? errorMessage,  bool isCloudSynced,  String syncStatusLabel)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isLoading,  bool needsLoanSetup,  PayoffDataBundle? bundle,  PayoffProjection? projection,  String? errorMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _DashboardState() when $default != null:
-return $default(_that.isLoading,_that.bundle,_that.projection,_that.errorMessage,_that.isCloudSynced,_that.syncStatusLabel);case _:
+return $default(_that.isLoading,_that.needsLoanSetup,_that.bundle,_that.projection,_that.errorMessage);case _:
   return null;
 
 }
@@ -241,15 +240,14 @@ return $default(_that.isLoading,_that.bundle,_that.projection,_that.errorMessage
 
 
 class _DashboardState implements DashboardState {
-  const _DashboardState({this.isLoading = true, this.bundle, this.projection, this.errorMessage, this.isCloudSynced = false, this.syncStatusLabel = 'Dữ liệu mẫu cục bộ'});
+  const _DashboardState({this.isLoading = true, this.needsLoanSetup = false, this.bundle, this.projection, this.errorMessage});
   
 
 @override@JsonKey() final  bool isLoading;
+@override@JsonKey() final  bool needsLoanSetup;
 @override final  PayoffDataBundle? bundle;
 @override final  PayoffProjection? projection;
 @override final  String? errorMessage;
-@override@JsonKey() final  bool isCloudSynced;
-@override@JsonKey() final  String syncStatusLabel;
 
 /// Create a copy of DashboardState
 /// with the given fields replaced by the non-null parameter values.
@@ -261,18 +259,18 @@ _$DashboardStateCopyWith<_DashboardState> get copyWith => __$DashboardStateCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DashboardState&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.bundle, bundle) || other.bundle == bundle)&&(identical(other.projection, projection) || other.projection == projection)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.isCloudSynced, isCloudSynced) || other.isCloudSynced == isCloudSynced)&&(identical(other.syncStatusLabel, syncStatusLabel) || other.syncStatusLabel == syncStatusLabel));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DashboardState&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.needsLoanSetup, needsLoanSetup) || other.needsLoanSetup == needsLoanSetup)&&(identical(other.bundle, bundle) || other.bundle == bundle)&&(identical(other.projection, projection) || other.projection == projection)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,isLoading,bundle,projection,errorMessage,isCloudSynced,syncStatusLabel);
+    return Object.hash(runtimeType,isLoading,needsLoanSetup,bundle,projection,errorMessage);
 }
 
 @override
 String toString() {
-    return 'DashboardState(isLoading: $isLoading, bundle: $bundle, projection: $projection, errorMessage: $errorMessage, isCloudSynced: $isCloudSynced, syncStatusLabel: $syncStatusLabel)';
+    return 'DashboardState(isLoading: $isLoading, needsLoanSetup: $needsLoanSetup, bundle: $bundle, projection: $projection, errorMessage: $errorMessage)';
 }
 
 
@@ -283,7 +281,7 @@ abstract mixin class _$DashboardStateCopyWith<$Res> implements $DashboardStateCo
   factory _$DashboardStateCopyWith(_DashboardState value, $Res Function(_DashboardState) _then) = __$DashboardStateCopyWithImpl;
 @override @useResult
 $Res call({
- bool isLoading, PayoffDataBundle? bundle, PayoffProjection? projection, String? errorMessage, bool isCloudSynced, String syncStatusLabel
+ bool isLoading, bool needsLoanSetup, PayoffDataBundle? bundle, PayoffProjection? projection, String? errorMessage
 });
 
 
@@ -300,15 +298,14 @@ class __$DashboardStateCopyWithImpl<$Res>
 
 /// Create a copy of DashboardState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? isLoading = null,Object? bundle = freezed,Object? projection = freezed,Object? errorMessage = freezed,Object? isCloudSynced = null,Object? syncStatusLabel = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? isLoading = null,Object? needsLoanSetup = null,Object? bundle = freezed,Object? projection = freezed,Object? errorMessage = freezed,}) {
   return _then(_DashboardState(
 isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
+as bool,needsLoanSetup: null == needsLoanSetup ? _self.needsLoanSetup : needsLoanSetup // ignore: cast_nullable_to_non_nullable
 as bool,bundle: freezed == bundle ? _self.bundle : bundle // ignore: cast_nullable_to_non_nullable
 as PayoffDataBundle?,projection: freezed == projection ? _self.projection : projection // ignore: cast_nullable_to_non_nullable
 as PayoffProjection?,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
-as String?,isCloudSynced: null == isCloudSynced ? _self.isCloudSynced : isCloudSynced // ignore: cast_nullable_to_non_nullable
-as bool,syncStatusLabel: null == syncStatusLabel ? _self.syncStatusLabel : syncStatusLabel // ignore: cast_nullable_to_non_nullable
-as String,
+as String?,
   ));
 }
 

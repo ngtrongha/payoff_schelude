@@ -1,12 +1,20 @@
 import '../models/models.dart';
 
 /// Reactive repository contract for all 6 Car Payoff Tracker tables.
+///
+/// Returns `null` from [loadBundle] / [watchBundle] when the authenticated user
+/// has not yet created an initial loan configuration.
 abstract class PayoffRepository {
-  bool get isCloudSynced;
-  String get syncStatusLabel;
+  Stream<PayoffDataBundle?> watchBundle();
+  Future<PayoffDataBundle?> loadBundle();
 
-  Stream<PayoffDataBundle> watchBundle();
-  Future<PayoffDataBundle> loadBundle();
+  /// Creates the initial loan configuration, floating interest schedules, and
+  /// optional card installments for a newly onboarded user.
+  Future<PayoffDataBundle> createInitialSetup({
+    required LoanConfig loanConfig,
+    required List<InterestRateSchedule> interestRates,
+    List<CardInstallment> cardInstallments = const [],
+  });
 
   Future<void> updateLoanConfig(LoanConfig config);
   Future<void> upsertInterestRate(InterestRateSchedule rate);
@@ -30,6 +38,9 @@ abstract class PayoffRepository {
   });
 
   Future<void> upsertMonthlySnapshot(MonthlySnapshot snapshot);
-  Future<void> resetDemoData();
+
+  /// Clears in-memory cached state (e.g. on user sign-out).
+  void clearCache();
+
   Future<void> dispose();
 }

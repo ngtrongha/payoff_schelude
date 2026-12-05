@@ -56,13 +56,15 @@ extension DashboardEventPatterns on DashboardEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Started value)?  started,TResult Function( _BundleUpdated value)?  bundleUpdated,TResult Function( _Refreshed value)?  refreshed,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Started value)?  started,TResult Function( _BundleUpdated value)?  bundleUpdated,TResult Function( _Refreshed value)?  refreshed,TResult Function( _DeleteTransaction value)?  deleteTransaction,TResult Function( _DeleteSavingsLog value)?  deleteSavingsLog,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _Started() when started != null:
 return started(_that);case _BundleUpdated() when bundleUpdated != null:
 return bundleUpdated(_that);case _Refreshed() when refreshed != null:
-return refreshed(_that);case _:
+return refreshed(_that);case _DeleteTransaction() when deleteTransaction != null:
+return deleteTransaction(_that);case _DeleteSavingsLog() when deleteSavingsLog != null:
+return deleteSavingsLog(_that);case _:
   return orElse();
 
 }
@@ -80,13 +82,15 @@ return refreshed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Started value)  started,required TResult Function( _BundleUpdated value)  bundleUpdated,required TResult Function( _Refreshed value)  refreshed,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Started value)  started,required TResult Function( _BundleUpdated value)  bundleUpdated,required TResult Function( _Refreshed value)  refreshed,required TResult Function( _DeleteTransaction value)  deleteTransaction,required TResult Function( _DeleteSavingsLog value)  deleteSavingsLog,}){
 final _that = this;
 switch (_that) {
 case _Started():
 return started(_that);case _BundleUpdated():
 return bundleUpdated(_that);case _Refreshed():
-return refreshed(_that);}
+return refreshed(_that);case _DeleteTransaction():
+return deleteTransaction(_that);case _DeleteSavingsLog():
+return deleteSavingsLog(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -100,13 +104,15 @@ return refreshed(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Started value)?  started,TResult? Function( _BundleUpdated value)?  bundleUpdated,TResult? Function( _Refreshed value)?  refreshed,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Started value)?  started,TResult? Function( _BundleUpdated value)?  bundleUpdated,TResult? Function( _Refreshed value)?  refreshed,TResult? Function( _DeleteTransaction value)?  deleteTransaction,TResult? Function( _DeleteSavingsLog value)?  deleteSavingsLog,}){
 final _that = this;
 switch (_that) {
 case _Started() when started != null:
 return started(_that);case _BundleUpdated() when bundleUpdated != null:
 return bundleUpdated(_that);case _Refreshed() when refreshed != null:
-return refreshed(_that);case _:
+return refreshed(_that);case _DeleteTransaction() when deleteTransaction != null:
+return deleteTransaction(_that);case _DeleteSavingsLog() when deleteSavingsLog != null:
+return deleteSavingsLog(_that);case _:
   return null;
 
 }
@@ -123,12 +129,14 @@ return refreshed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( PayoffDataBundle bundle)?  bundleUpdated,TResult Function()?  refreshed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( PayoffDataBundle? bundle)?  bundleUpdated,TResult Function()?  refreshed,TResult Function( String id)?  deleteTransaction,TResult Function( String id)?  deleteSavingsLog,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Started() when started != null:
 return started();case _BundleUpdated() when bundleUpdated != null:
 return bundleUpdated(_that.bundle);case _Refreshed() when refreshed != null:
-return refreshed();case _:
+return refreshed();case _DeleteTransaction() when deleteTransaction != null:
+return deleteTransaction(_that.id);case _DeleteSavingsLog() when deleteSavingsLog != null:
+return deleteSavingsLog(_that.id);case _:
   return orElse();
 
 }
@@ -146,12 +154,14 @@ return refreshed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( PayoffDataBundle bundle)  bundleUpdated,required TResult Function()  refreshed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( PayoffDataBundle? bundle)  bundleUpdated,required TResult Function()  refreshed,required TResult Function( String id)  deleteTransaction,required TResult Function( String id)  deleteSavingsLog,}) {final _that = this;
 switch (_that) {
 case _Started():
 return started();case _BundleUpdated():
 return bundleUpdated(_that.bundle);case _Refreshed():
-return refreshed();}
+return refreshed();case _DeleteTransaction():
+return deleteTransaction(_that.id);case _DeleteSavingsLog():
+return deleteSavingsLog(_that.id);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -165,12 +175,14 @@ return refreshed();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( PayoffDataBundle bundle)?  bundleUpdated,TResult? Function()?  refreshed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( PayoffDataBundle? bundle)?  bundleUpdated,TResult? Function()?  refreshed,TResult? Function( String id)?  deleteTransaction,TResult? Function( String id)?  deleteSavingsLog,}) {final _that = this;
 switch (_that) {
 case _Started() when started != null:
 return started();case _BundleUpdated() when bundleUpdated != null:
 return bundleUpdated(_that.bundle);case _Refreshed() when refreshed != null:
-return refreshed();case _:
+return refreshed();case _DeleteTransaction() when deleteTransaction != null:
+return deleteTransaction(_that.id);case _DeleteSavingsLog() when deleteSavingsLog != null:
+return deleteSavingsLog(_that.id);case _:
   return null;
 
 }
@@ -217,7 +229,7 @@ class _BundleUpdated implements DashboardEvent {
   const _BundleUpdated(this.bundle);
   
 
- final  PayoffDataBundle bundle;
+ final  PayoffDataBundle? bundle;
 
 /// Create a copy of DashboardEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -251,11 +263,11 @@ abstract mixin class _$BundleUpdatedCopyWith<$Res> implements $DashboardEventCop
   factory _$BundleUpdatedCopyWith(_BundleUpdated value, $Res Function(_BundleUpdated) _then) = __$BundleUpdatedCopyWithImpl;
 @useResult
 $Res call({
- PayoffDataBundle bundle
+ PayoffDataBundle? bundle
 });
 
 
-$PayoffDataBundleCopyWith<$Res> get bundle;
+$PayoffDataBundleCopyWith<$Res>? get bundle;
 
 }
 /// @nodoc
@@ -268,10 +280,10 @@ class __$BundleUpdatedCopyWithImpl<$Res>
 
 /// Create a copy of DashboardEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? bundle = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? bundle = freezed,}) {
   return _then(_BundleUpdated(
-null == bundle ? _self.bundle : bundle // ignore: cast_nullable_to_non_nullable
-as PayoffDataBundle,
+freezed == bundle ? _self.bundle : bundle // ignore: cast_nullable_to_non_nullable
+as PayoffDataBundle?,
   ));
 }
 
@@ -279,9 +291,12 @@ as PayoffDataBundle,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$PayoffDataBundleCopyWith<$Res> get bundle {
-  
-  return $PayoffDataBundleCopyWith<$Res>(_self.bundle, (value) {
+$PayoffDataBundleCopyWith<$Res>? get bundle {
+    if (_self.bundle == null) {
+    return null;
+  }
+
+  return $PayoffDataBundleCopyWith<$Res>(_self.bundle!, (value) {
     return _then(_self.copyWith(bundle: value));
   });
 }
@@ -318,5 +333,141 @@ String toString() {
 
 
 
+
+/// @nodoc
+
+
+class _DeleteTransaction implements DashboardEvent {
+  const _DeleteTransaction(this.id);
+  
+
+ final  String id;
+
+/// Create a copy of DashboardEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DeleteTransactionCopyWith<_DeleteTransaction> get copyWith => __$DeleteTransactionCopyWithImpl<_DeleteTransaction>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeleteTransaction&&(identical(other.id, id) || other.id == id));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id);
+}
+
+@override
+String toString() {
+    return 'DashboardEvent.deleteTransaction(id: $id)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DeleteTransactionCopyWith<$Res> implements $DashboardEventCopyWith<$Res> {
+  factory _$DeleteTransactionCopyWith(_DeleteTransaction value, $Res Function(_DeleteTransaction) _then) = __$DeleteTransactionCopyWithImpl;
+@useResult
+$Res call({
+ String id
+});
+
+
+
+
+}
+/// @nodoc
+class __$DeleteTransactionCopyWithImpl<$Res>
+    implements _$DeleteTransactionCopyWith<$Res> {
+  __$DeleteTransactionCopyWithImpl(this._self, this._then);
+
+  final _DeleteTransaction _self;
+  final $Res Function(_DeleteTransaction) _then;
+
+/// Create a copy of DashboardEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? id = null,}) {
+  return _then(_DeleteTransaction(
+null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _DeleteSavingsLog implements DashboardEvent {
+  const _DeleteSavingsLog(this.id);
+  
+
+ final  String id;
+
+/// Create a copy of DashboardEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DeleteSavingsLogCopyWith<_DeleteSavingsLog> get copyWith => __$DeleteSavingsLogCopyWithImpl<_DeleteSavingsLog>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeleteSavingsLog&&(identical(other.id, id) || other.id == id));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id);
+}
+
+@override
+String toString() {
+    return 'DashboardEvent.deleteSavingsLog(id: $id)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DeleteSavingsLogCopyWith<$Res> implements $DashboardEventCopyWith<$Res> {
+  factory _$DeleteSavingsLogCopyWith(_DeleteSavingsLog value, $Res Function(_DeleteSavingsLog) _then) = __$DeleteSavingsLogCopyWithImpl;
+@useResult
+$Res call({
+ String id
+});
+
+
+
+
+}
+/// @nodoc
+class __$DeleteSavingsLogCopyWithImpl<$Res>
+    implements _$DeleteSavingsLogCopyWith<$Res> {
+  __$DeleteSavingsLogCopyWithImpl(this._self, this._then);
+
+  final _DeleteSavingsLog _self;
+  final $Res Function(_DeleteSavingsLog) _then;
+
+/// Create a copy of DashboardEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? id = null,}) {
+  return _then(_DeleteSavingsLog(
+null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
 
 // dart format on

@@ -1,7 +1,6 @@
-﻿import 'package:material_ui/material_ui.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+﻿import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../../core/repositories/repository_manager.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../dashboard/bloc/dashboard_bloc.dart';
 import '../bloc/loan_config_bloc.dart';
@@ -11,9 +10,7 @@ import 'widgets/schedule_tab.dart';
 import 'widgets/settings_tab.dart';
 
 class ScheduleAndSettingsPage extends StatefulWidget {
-  const ScheduleAndSettingsPage({super.key, required this.repositoryManager});
-
-  final RepositoryManager repositoryManager;
+  const ScheduleAndSettingsPage({super.key});
 
   @override
   State<ScheduleAndSettingsPage> createState() =>
@@ -58,7 +55,7 @@ class _ScheduleAndSettingsPageState extends State<ScheduleAndSettingsPage> {
           elevation: 0,
           titleSpacing: 16,
           title: Text(
-            bundle?.loanConfig.vehicleName ?? 'VinFast Limo Green',
+            bundle?.loanConfig.vehicleName ?? 'Sạch Nợ Xe',
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
@@ -101,10 +98,7 @@ class _ScheduleAndSettingsPageState extends State<ScheduleAndSettingsPage> {
                             projection: projection,
                             userId: bundle.loanConfig.userId,
                           )
-                        : SettingsTab(
-                            bundle: bundle,
-                            repositoryManager: widget.repositoryManager,
-                          ),
+                        : SettingsTab(bundle: bundle),
                   ),
                 ],
               ),

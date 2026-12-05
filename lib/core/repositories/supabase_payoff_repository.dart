@@ -7,39 +7,34 @@ import '../models/models.dart';
 import 'payoff_repository.dart';
 
 /// Live Supabase PostgreSQL repository backed by RLS on all 6 tables.
+/// Never inserts mock or seed data automatically.
 class SupabasePayoffRepository implements PayoffRepository {
   SupabasePayoffRepository(this._client);
 
   static const Uuid _uuid = Uuid();
 
   final SupabaseClient _client;
-  final StreamController<PayoffDataBundle> _controller =
-      StreamController<PayoffDataBundle>.broadcast();
+  final StreamController<PayoffDataBundle?> _controller =
+      StreamController<PayoffDataBundle?>.broadcast();
 
   PayoffDataBundle? _cached;
 
   String get _requireUserId {
     final user = _client.auth.currentUser;
     if (user == null) {
-      throw StateError('Vui lòng đăng nhập Supabase để đồng bộ dữ liệu.');
+      throw StateError('Vui lòng đăng nhập để đồng bộ dữ liệu.');
     }
     return user.id;
   }
 
   @override
-  bool get isCloudSynced => true;
+  Stream<PayoffDataBundle?> watchBundle() => _controller.stream;
 
   @override
-  String get syncStatusLabel => 'Đã đồng bộ Supabase';
-
-  @override
-  Stream<PayoffDataBundle> watchBundle() => _controller.stream;
-
-  @override
-  Future<PayoffDataBundle> loadBundle() async {
+  Future<PayoffDataBundle?> loadBundle() async {
     final userId = _requireUserId;
 
-    var loanRows = await _client
+    final loanRows = await _client
         .from('loan_configs')
         .select()
         .eq('user_id', userId)
@@ -47,13 +42,11 @@ class SupabasePayoffRepository implements PayoffRepository {
         .limit(1);
 
     if (loanRows.isEmpty) {
-      await _client.rpc('seed_default_vinfast_limo_green');
-      loanRows = await _client
-          .from('loan_configs')
-          .select()
-          .eq('user_id', userId)
-          .order('created_at', ascending: true)
-          .limit(1);
+      _cached = null;
+      if (!_controller.isClosed) {
+        _controller.add(null);
+      }
+      return null;
     }
 
     final loanConfig = LoanConfig.fromJson(
@@ -102,6 +95,43 @@ class SupabasePayoffRepository implements PayoffRepository {
       _controller.add(bundle);
     }
     return bundle;
+  }
+
+  @override
+  Future<PayoffDataBundle> createInitialSetup({
+    required LoanConfig loanConfig,
+    required List<InterestRateSchedule> interestRates,
+    List<CardInstallment> cardInstallments = const [],
+  }) async {
+    final userId = _requireUserId;
+    final loanId = loanConfig.id.isEmpty ? _uuid.v4() : loanConfig.id;
+    final normalizedLoan = loanConfig.copyWith(id: loanId, userId: userId);
+
+    await _client.from('loan_configs').insert(normalizedLoan.toJson());
+
+    if (interestRates.isNotEmpty) {
+      final ratePayloads = interestRates.map((rate) {
+        final rId = rate.id.isEmpty ? _uuid.v4() : rate.id;
+        return rate
+            .copyWith(id: rId, loanConfigId: loanId, userId: userId)
+            .toJson();
+      }).toList();
+      await _client.from('interest_rate_schedules').insert(ratePayloads);
+    }
+
+    if (cardInstallments.isNotEmpty) {
+      final cardPayloads = cardInstallments.map((card) {
+        final cId = card.id.isEmpty ? _uuid.v4() : card.id;
+        return card.copyWith(id: cId, userId: userId).toJson();
+      }).toList();
+      await _client.from('card_installments').insert(cardPayloads);
+    }
+
+    final loaded = await loadBundle();
+    if (loaded == null) {
+      throw StateError('Không thể tải lại dữ liệu khoản vay vừa tạo.');
+    }
+    return loaded;
   }
 
   @override
@@ -206,12 +236,11 @@ class SupabasePayoffRepository implements PayoffRepository {
   }
 
   @override
-  Future<void> resetDemoData() async {
-    // Cloud data is not wiped automatically via resetDemoData; just refresh.
-    if (_cached != null && !_controller.isClosed) {
-      _controller.add(_cached!);
+  void clearCache() {
+    _cached = null;
+    if (!_controller.isClosed) {
+      _controller.add(_cached);
     }
-    await loadBundle();
   }
 
   @override

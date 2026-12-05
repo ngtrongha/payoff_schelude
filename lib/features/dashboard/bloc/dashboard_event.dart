@@ -7,7 +7,10 @@ part 'dashboard_event.freezed.dart';
 @freezed
 sealed class DashboardEvent with _$DashboardEvent {
   const factory DashboardEvent.started() = _Started;
-  const factory DashboardEvent.bundleUpdated(PayoffDataBundle bundle) =
+  const factory DashboardEvent.bundleUpdated(PayoffDataBundle? bundle) =
       _BundleUpdated;
   const factory DashboardEvent.refreshed() = _Refreshed;
+  const factory DashboardEvent.deleteTransaction(String id) =
+      _DeleteTransaction;
+  const factory DashboardEvent.deleteSavingsLog(String id) = _DeleteSavingsLog;
 }

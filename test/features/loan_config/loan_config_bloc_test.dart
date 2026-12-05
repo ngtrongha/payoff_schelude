@@ -1,17 +1,18 @@
 import 'package:car_payoff_tracker/core/models/models.dart';
-import 'package:car_payoff_tracker/core/repositories/local_demo_payoff_repository.dart';
 import 'package:car_payoff_tracker/features/loan_config/bloc/loan_config_bloc.dart';
 import 'package:car_payoff_tracker/features/loan_config/bloc/loan_config_event.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/fake_payoff_repository.dart';
 
 void main() {
   group('LoanConfigBloc', () {
     test('saves and deletes floating interest rate milestone via repository',
         () async {
-      final repo = LocalDemoPayoffRepository.inMemory(
-        seedReferenceDate: DateTime(2026, 12, 5),
+      final repo = FakePayoffRepository(
+        initialBundle: buildTestLoanBundle(startDate: DateTime(2026, 12, 1)),
       );
-      final initial = await repo.loadBundle();
+      final initial = (await repo.loadBundle())!;
       final bloc = LoanConfigBloc(repository: repo);
 
       bloc.add(
@@ -28,7 +29,7 @@ void main() {
       );
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
-      final afterAdd = await repo.loadBundle();
+      final afterAdd = (await repo.loadBundle())!;
       expect(
         afterAdd.interestRates.any((e) => e.id == 'rate-m25'),
         isTrue,
@@ -38,7 +39,7 @@ void main() {
       bloc.add(const LoanConfigEvent.deleteInterestRate('rate-m25'));
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
-      final afterDelete = await repo.loadBundle();
+      final afterDelete = (await repo.loadBundle())!;
       expect(
         afterDelete.interestRates.any((e) => e.id == 'rate-m25'),
         isFalse,

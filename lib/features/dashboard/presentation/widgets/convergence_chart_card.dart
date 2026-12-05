@@ -56,39 +56,49 @@ class ConvergenceChartCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text(
-                'Lộ trình sạch nợ',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: palette.raised,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: palette.hairline),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Text(
+                  'Lộ trình sạch nợ',
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
-                child: Text(
-                  'Sạch nợ · ${AppFormatters.formatShortMonthYear(projection.estimatedPayoffDate)}',
-                  style: AppTypography.mono(
-                    context,
-                    fontSize: 11,
-                    color: palette.accent,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: palette.raised,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: palette.hairline),
+                  ),
+                  child: Text(
+                    'Sạch nợ · ${AppFormatters.formatShortMonthYear(projection.estimatedPayoffDate)}',
+                    style: AppTypography.mono(
+                      context,
+                      fontSize: 11,
+                      color: palette.accent,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 10),
-          Row(
+          Wrap(
+            spacing: 16,
+            runSpacing: 6,
             children: [
               _LegendItem(
                 color: palette.textSecondary,
                 label: 'Dư nợ tất toán',
               ),
-              const SizedBox(width: 16),
               _LegendItem(color: palette.accent, label: 'Quỹ để dành'),
             ],
           ),

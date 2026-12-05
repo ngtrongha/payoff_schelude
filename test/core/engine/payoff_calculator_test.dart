@@ -549,5 +549,46 @@ void main() {
       expect(snapJson['month_key'], '2026-12');
       expect(MonthlySnapshot.fromJson(snapJson), snap);
     });
+
+    test(
+      '11. Empty cards, empty prepayment rules, and zero income calculate cleanly without NaN',
+      () {
+        final emptyConfig = LoanConfig(
+          id: 'l-clean',
+          userId: 'u-clean',
+          vehicleName: 'Xe mới',
+          principal: 240000000,
+          termMonths: 48,
+          prepaymentFeeRules: const [],
+          startDate: DateTime(2026, 12, 1),
+          monthlyMaintenance: 0,
+          bodyInsuranceMonthly: 0,
+          bodyInsuranceStartMonth: 25,
+          taxRate: 0,
+          savingsInterestRate: 0,
+          initialSavings: 0,
+          expectedMonthlyNetIncome: 0,
+        );
+
+        final projection = calculator.calculate(
+          loanConfig: emptyConfig,
+          interestRates: const [
+            InterestRateSchedule(
+              id: 'r1',
+              loanConfigId: 'l-clean',
+              userId: 'u-clean',
+              effectiveMonth: 1,
+              annualRate: 9.0,
+            ),
+          ],
+          asOfDate: DateTime(2026, 12, 5),
+        );
+
+        expect(projection.estimatedPayoffMonth, 48);
+        expect(projection.currentSavingsBalance, 0.0);
+        expect(projection.monthlySchedule.length, 48);
+        expect(projection.monthlySchedule.last.remainingDebt, 0.0);
+      },
+    );
   });
 }

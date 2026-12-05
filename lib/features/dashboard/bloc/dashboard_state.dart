@@ -8,10 +8,9 @@ part 'dashboard_state.freezed.dart';
 abstract class DashboardState with _$DashboardState {
   const factory DashboardState({
     @Default(true) bool isLoading,
+    @Default(false) bool needsLoanSetup,
     PayoffDataBundle? bundle,
     PayoffProjection? projection,
     String? errorMessage,
-    @Default(false) bool isCloudSynced,
-    @Default('Dữ liệu mẫu cục bộ') String syncStatusLabel,
   }) = _DashboardState;
 }

@@ -14,6 +14,7 @@ import '../bloc/dashboard_state.dart';
 import 'widgets/convergence_chart_card.dart';
 import 'widgets/hero_payoff_card.dart';
 import 'widgets/monthly_cashflow_card.dart';
+import 'widgets/recent_activity_card.dart';
 import 'widgets/savings_fund_card.dart';
 
 class DashboardPage extends StatelessWidget {
@@ -51,7 +52,7 @@ class DashboardPage extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    bundle?.loanConfig.vehicleName ?? 'VinFast Limo Green',
+                    bundle?.loanConfig.vehicleName ?? 'Sạch Nợ Xe',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleMedium,
@@ -166,6 +167,8 @@ class DashboardPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       ConvergenceChartCard(projection: projection),
+                      const SizedBox(height: 12),
+                      RecentActivityCard(bundle: bundle),
                     ],
                   ),
                 ),

@@ -1,4 +1,4 @@
-/// Supabase environment configuration for Car Payoff Tracker.
+/// Supabase environment configuration for Sạch Nợ Xe.
 class SupabaseConfig {
   SupabaseConfig._();
 
@@ -12,13 +12,6 @@ class SupabaseConfig {
     defaultValue: 'sb_publishable_HL5xDBK_d1DfmLvxihIErw_6Tv5d2bB',
   );
 
-  static const bool useLocalDemo = bool.fromEnvironment(
-    'USE_LOCAL_DEMO',
-    defaultValue: false,
-  );
-
   static bool get isConfigured =>
-      !useLocalDemo &&
-      supabaseUrl.isNotEmpty &&
-      supabasePublishableKey.isNotEmpty;
+      supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
 }

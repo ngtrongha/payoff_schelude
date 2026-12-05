@@ -69,7 +69,7 @@ class _CarPayoffAppState extends State<CarPayoffApp> {
               ),
             ],
             child: MaterialApp(
-              title: 'Car Payoff Tracker',
+              title: 'Sạch Nợ Xe',
               debugShowCheckedModeBanner: false,
               themeMode: themeMode,
               theme: AppTheme.light(),

@@ -1,11 +1,11 @@
 {
-    "name": "car_payoff_tracker",
-    "short_name": "car_payoff_tracker",
+    "name": "Sạch Nợ Xe — Car Payoff Tracker",
+    "short_name": "Sạch Nợ Xe",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#141415",
+    "theme_color": "#10B981",
+    "description": "Quản lý dòng tiền và tính lộ trình tất toán xe tự động.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

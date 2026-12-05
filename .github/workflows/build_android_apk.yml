@@ -53,13 +53,13 @@ jobs:
             echo "::error::ANDROID_KEYSTORE_BASE64 secret is missing"
             exit 1
           fi
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
-          cat <<EOF > android/key.properties
-          storePassword=$ANDROID_STORE_PASSWORD
-          keyPassword=$ANDROID_KEY_PASSWORD
-          keyAlias=$ANDROID_KEY_ALIAS
-          storeFile=upload-keystore.jks
-          EOF
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > android/app/upload-keystore.jks
+          STORE_PW="${ANDROID_STORE_PASSWORD//$'\r'/}"
+          KEY_PW="${ANDROID_KEY_PASSWORD//$'\r'/}"
+          KEY_ALIAS="${ANDROID_KEY_ALIAS//$'\r'/}"
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=upload-keystore.jks\n' \
+            "$STORE_PW" "$KEY_PW" "$KEY_ALIAS" > android/key.properties
+          keytool -list -keystore android/app/upload-keystore.jks -storepass "$STORE_PW" -alias "$KEY_ALIAS" >/dev/null
 
       - name: Build Android Release APK
         run: flutter build apk --release

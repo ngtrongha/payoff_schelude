@@ -62,7 +62,14 @@ jobs:
           keytool -list -keystore android/app/upload-keystore.jks -storepass "$STORE_PW" -alias "$KEY_ALIAS" >/dev/null
 
       - name: Build Android Release APK
-        run: flutter build apk --release
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            APP_VERSION="${GITHUB_REF_NAME#v}"
+          else
+            APP_VERSION=$(grep -m1 '^version:' pubspec.yaml | sed -E 's/version:[[:space:]]*([^+[:space:]]+).*/\1/')
+          fi
+          echo "Building APP_VERSION=$APP_VERSION"
+          flutter build apk --release --dart-define=APP_VERSION="$APP_VERSION" --build-name="$APP_VERSION"
 
       - name: Prepare & verify signed APK artifact
         run: |

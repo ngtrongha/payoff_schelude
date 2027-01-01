@@ -132,6 +132,65 @@ class FakePayoffRepository implements PayoffRepository {
   }
 
   @override
+  Future<void> addChargingLog(ChargingLog log) async {
+    final current = _bundle;
+    if (current == null) return;
+    final id = log.id.isEmpty ? _uuid.v4() : log.id;
+    String? linkedTxId = log.transactionId;
+    var nextTxs = current.transactions;
+
+    if (log.cost > 0 && linkedTxId == null) {
+      final txId = _uuid.v4();
+      final typeLabel = log.chargeType == ChargeType.ac ? 'AC' : 'DC';
+      final suffix = log.note.trim().isNotEmpty ? ' · ${log.note.trim()}' : '';
+      final tx = TransactionRecord(
+        id: txId,
+        userId: current.loanConfig.userId,
+        date: log.date,
+        type: TransactionType.expense,
+        category: 'Sạc điện',
+        amount: log.cost,
+        note: 'Sạc $typeLabel ${log.startPercent}%→${log.endPercent}%$suffix',
+      );
+      nextTxs = [tx, ...nextTxs];
+      linkedTxId = txId;
+    }
+
+    final normalized = log.copyWith(
+      id: id,
+      userId: current.loanConfig.userId,
+      transactionId: linkedTxId,
+      createdAt: (log.createdAt ?? DateTime.now()).toUtc(),
+    );
+    _commit(
+      current.copyWith(
+        transactions: nextTxs,
+        chargingLogs: [normalized, ...current.chargingLogs],
+      ),
+    );
+  }
+
+  @override
+  Future<void> deleteChargingLog(
+    String id, {
+    String? linkedTransactionId,
+  }) async {
+    final current = _bundle;
+    if (current == null) return;
+    final nextTxs = linkedTransactionId == null
+        ? current.transactions
+        : current.transactions
+              .where((e) => e.id != linkedTransactionId)
+              .toList();
+    _commit(
+      current.copyWith(
+        transactions: nextTxs,
+        chargingLogs: current.chargingLogs.where((e) => e.id != id).toList(),
+      ),
+    );
+  }
+
+  @override
   Future<void> reconcileSavingsBalance({
     required double currentBalance,
     required double targetBalance,

@@ -1,9 +1,13 @@
 ﻿import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/engine/battery_charge_advisor.dart';
+import '../../../core/engine/free_charging_evaluator.dart';
 import '../../../core/models/models.dart';
 import '../../../core/repositories/payoff_repository.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../charging/bloc/charging_log_cubit.dart';
+import '../../charging/presentation/charging_quick_tab.dart';
 import '../../savings/bloc/savings_cubit.dart';
 import '../../savings/bloc/savings_state.dart';
 import '../../savings/presentation/savings_quick_tab.dart';
@@ -66,6 +70,13 @@ class _QuickLogBottomSheetState extends State<QuickLogBottomSheet> {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final advice = const BatteryChargeAdvisor().recommend(
+      widget.bundle.chargingLogs,
+    );
+    final freeChargingOverview = const FreeChargingEvaluator().evaluate(
+      widget.bundle.loanConfig.freeChargingPrograms,
+      chargingLogs: widget.bundle.chargingLogs,
+    );
 
     return MultiBlocProvider(
       providers: [
@@ -82,6 +93,14 @@ class _QuickLogBottomSheetState extends State<QuickLogBottomSheet> {
             bundle: widget.bundle,
             currentProjection: widget.projection,
             initialMode: widget.initialSavingsMode,
+          ),
+        ),
+        BlocProvider(
+          create: (_) => ChargingLogCubit(
+            repository: widget.repository,
+            userId: widget.bundle.loanConfig.userId,
+            initialEndPercent: advice.recommendedTargetPercent,
+            initialChargeType: advice.preferredChargeType ?? ChargeType.dc,
           ),
         ),
       ],
@@ -112,16 +131,23 @@ class _QuickLogBottomSheetState extends State<QuickLogBottomSheet> {
                   children: [
                     Expanded(
                       child: _TabPill(
-                        label: 'Thu/Chi chạy xe',
+                        label: 'Thu/Chi',
                         selected: _tabIndex == 0,
                         onTap: () => setState(() => _tabIndex = 0),
                       ),
                     ),
                     Expanded(
                       child: _TabPill(
-                        label: 'Quỹ để dành',
+                        label: 'Quỹ',
                         selected: _tabIndex == 1,
                         onTap: () => setState(() => _tabIndex = 1),
+                      ),
+                    ),
+                    Expanded(
+                      child: _TabPill(
+                        label: 'Sạc pin',
+                        selected: _tabIndex == 2,
+                        onTap: () => setState(() => _tabIndex = 2),
                       ),
                     ),
                   ],
@@ -130,8 +156,13 @@ class _QuickLogBottomSheetState extends State<QuickLogBottomSheet> {
               const SizedBox(height: 16),
               if (_tabIndex == 0)
                 const TransactionQuickTab()
+              else if (_tabIndex == 1)
+                const SavingsQuickTab()
               else
-                const SavingsQuickTab(),
+                ChargingQuickTab(
+                  advice: advice,
+                  freeChargingOverview: freeChargingOverview,
+                ),
             ],
           ),
         ),

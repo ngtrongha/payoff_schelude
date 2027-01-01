@@ -1,4 +1,6 @@
 export 'card_installment.dart';
+export 'charging_log.dart';
+export 'free_charging_program.dart';
 export 'interest_rate_schedule.dart';
 export 'json_converters.dart';
 export 'loan_config.dart';
@@ -7,6 +9,7 @@ export 'monthly_snapshot.dart';
 export 'payoff_data_bundle.dart';
 export 'payoff_projection.dart';
 export 'prepayment_fee_rule.dart';
+export 'recurring_cost_item.dart';
 export 'savings_log.dart';
 export 'simulator_params.dart';
 export 'transaction_record.dart';

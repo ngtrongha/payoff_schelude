@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PayoffDataBundle {
 
- LoanConfig get loanConfig; List<InterestRateSchedule> get interestRates; List<CardInstallment> get cardInstallments; List<TransactionRecord> get transactions; List<SavingsLog> get savingsLogs; List<MonthlySnapshot> get monthlySnapshots;
+ LoanConfig get loanConfig; List<InterestRateSchedule> get interestRates; List<CardInstallment> get cardInstallments; List<TransactionRecord> get transactions; List<SavingsLog> get savingsLogs; List<MonthlySnapshot> get monthlySnapshots; List<ChargingLog> get chargingLogs;
 /// Create a copy of PayoffDataBundle
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $PayoffDataBundleCopyWith<PayoffDataBundle> get copyWith => _$PayoffDataBundleCo
 @override
 bool operator ==(Object other) {
   final _this = this as PayoffDataBundle;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PayoffDataBundle&&(identical(other.loanConfig, _this.loanConfig) || other.loanConfig == _this.loanConfig)&&const DeepCollectionEquality().equals(other.interestRates, _this.interestRates)&&const DeepCollectionEquality().equals(other.cardInstallments, _this.cardInstallments)&&const DeepCollectionEquality().equals(other.transactions, _this.transactions)&&const DeepCollectionEquality().equals(other.savingsLogs, _this.savingsLogs)&&const DeepCollectionEquality().equals(other.monthlySnapshots, _this.monthlySnapshots));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PayoffDataBundle&&(identical(other.loanConfig, _this.loanConfig) || other.loanConfig == _this.loanConfig)&&const DeepCollectionEquality().equals(other.interestRates, _this.interestRates)&&const DeepCollectionEquality().equals(other.cardInstallments, _this.cardInstallments)&&const DeepCollectionEquality().equals(other.transactions, _this.transactions)&&const DeepCollectionEquality().equals(other.savingsLogs, _this.savingsLogs)&&const DeepCollectionEquality().equals(other.monthlySnapshots, _this.monthlySnapshots)&&const DeepCollectionEquality().equals(other.chargingLogs, _this.chargingLogs));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PayoffDataBundle;
-  return Object.hash(runtimeType,_this.loanConfig,const DeepCollectionEquality().hash(_this.interestRates),const DeepCollectionEquality().hash(_this.cardInstallments),const DeepCollectionEquality().hash(_this.transactions),const DeepCollectionEquality().hash(_this.savingsLogs),const DeepCollectionEquality().hash(_this.monthlySnapshots));
+  return Object.hash(runtimeType,_this.loanConfig,const DeepCollectionEquality().hash(_this.interestRates),const DeepCollectionEquality().hash(_this.cardInstallments),const DeepCollectionEquality().hash(_this.transactions),const DeepCollectionEquality().hash(_this.savingsLogs),const DeepCollectionEquality().hash(_this.monthlySnapshots),const DeepCollectionEquality().hash(_this.chargingLogs));
 }
 
 @override
 String toString() {
   final _this = this as PayoffDataBundle;
-  return 'PayoffDataBundle(loanConfig: ${_this.loanConfig}, interestRates: ${_this.interestRates}, cardInstallments: ${_this.cardInstallments}, transactions: ${_this.transactions}, savingsLogs: ${_this.savingsLogs}, monthlySnapshots: ${_this.monthlySnapshots})';
+  return 'PayoffDataBundle(loanConfig: ${_this.loanConfig}, interestRates: ${_this.interestRates}, cardInstallments: ${_this.cardInstallments}, transactions: ${_this.transactions}, savingsLogs: ${_this.savingsLogs}, monthlySnapshots: ${_this.monthlySnapshots}, chargingLogs: ${_this.chargingLogs})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $PayoffDataBundleCopyWith<$Res>  {
   factory $PayoffDataBundleCopyWith(PayoffDataBundle value, $Res Function(PayoffDataBundle) _then) = _$PayoffDataBundleCopyWithImpl;
 @useResult
 $Res call({
- LoanConfig loanConfig, List<InterestRateSchedule> interestRates, List<CardInstallment> cardInstallments, List<TransactionRecord> transactions, List<SavingsLog> savingsLogs, List<MonthlySnapshot> monthlySnapshots
+ LoanConfig loanConfig, List<InterestRateSchedule> interestRates, List<CardInstallment> cardInstallments, List<TransactionRecord> transactions, List<SavingsLog> savingsLogs, List<MonthlySnapshot> monthlySnapshots, List<ChargingLog> chargingLogs
 });
 
 
@@ -68,7 +68,7 @@ class _$PayoffDataBundleCopyWithImpl<$Res>
 
 /// Create a copy of PayoffDataBundle
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? loanConfig = null,Object? interestRates = null,Object? cardInstallments = null,Object? transactions = null,Object? savingsLogs = null,Object? monthlySnapshots = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? loanConfig = null,Object? interestRates = null,Object? cardInstallments = null,Object? transactions = null,Object? savingsLogs = null,Object? monthlySnapshots = null,Object? chargingLogs = null,}) {
   return _then(PayoffDataBundle(
 loanConfig: null == loanConfig ? _self.loanConfig : loanConfig // ignore: cast_nullable_to_non_nullable
 as LoanConfig,interestRates: null == interestRates ? _self.interestRates : interestRates // ignore: cast_nullable_to_non_nullable
@@ -76,7 +76,8 @@ as List<InterestRateSchedule>,cardInstallments: null == cardInstallments ? _self
 as List<CardInstallment>,transactions: null == transactions ? _self.transactions : transactions // ignore: cast_nullable_to_non_nullable
 as List<TransactionRecord>,savingsLogs: null == savingsLogs ? _self.savingsLogs : savingsLogs // ignore: cast_nullable_to_non_nullable
 as List<SavingsLog>,monthlySnapshots: null == monthlySnapshots ? _self.monthlySnapshots : monthlySnapshots // ignore: cast_nullable_to_non_nullable
-as List<MonthlySnapshot>,
+as List<MonthlySnapshot>,chargingLogs: null == chargingLogs ? _self.chargingLogs : chargingLogs // ignore: cast_nullable_to_non_nullable
+as List<ChargingLog>,
   ));
 }
 /// Create a copy of PayoffDataBundle
@@ -170,10 +171,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( LoanConfig loanConfig,  List<InterestRateSchedule> interestRates,  List<CardInstallment> cardInstallments,  List<TransactionRecord> transactions,  List<SavingsLog> savingsLogs,  List<MonthlySnapshot> monthlySnapshots)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( LoanConfig loanConfig,  List<InterestRateSchedule> interestRates,  List<CardInstallment> cardInstallments,  List<TransactionRecord> transactions,  List<SavingsLog> savingsLogs,  List<MonthlySnapshot> monthlySnapshots,  List<ChargingLog> chargingLogs)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PayoffDataBundle() when $default != null:
-return $default(_that.loanConfig,_that.interestRates,_that.cardInstallments,_that.transactions,_that.savingsLogs,_that.monthlySnapshots);case _:
+return $default(_that.loanConfig,_that.interestRates,_that.cardInstallments,_that.transactions,_that.savingsLogs,_that.monthlySnapshots,_that.chargingLogs);case _:
   return orElse();
 
 }
@@ -191,10 +192,10 @@ return $default(_that.loanConfig,_that.interestRates,_that.cardInstallments,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( LoanConfig loanConfig,  List<InterestRateSchedule> interestRates,  List<CardInstallment> cardInstallments,  List<TransactionRecord> transactions,  List<SavingsLog> savingsLogs,  List<MonthlySnapshot> monthlySnapshots)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( LoanConfig loanConfig,  List<InterestRateSchedule> interestRates,  List<CardInstallment> cardInstallments,  List<TransactionRecord> transactions,  List<SavingsLog> savingsLogs,  List<MonthlySnapshot> monthlySnapshots,  List<ChargingLog> chargingLogs)  $default,) {final _that = this;
 switch (_that) {
 case _PayoffDataBundle():
-return $default(_that.loanConfig,_that.interestRates,_that.cardInstallments,_that.transactions,_that.savingsLogs,_that.monthlySnapshots);case _:
+return $default(_that.loanConfig,_that.interestRates,_that.cardInstallments,_that.transactions,_that.savingsLogs,_that.monthlySnapshots,_that.chargingLogs);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +212,10 @@ return $default(_that.loanConfig,_that.interestRates,_that.cardInstallments,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( LoanConfig loanConfig,  List<InterestRateSchedule> interestRates,  List<CardInstallment> cardInstallments,  List<TransactionRecord> transactions,  List<SavingsLog> savingsLogs,  List<MonthlySnapshot> monthlySnapshots)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( LoanConfig loanConfig,  List<InterestRateSchedule> interestRates,  List<CardInstallment> cardInstallments,  List<TransactionRecord> transactions,  List<SavingsLog> savingsLogs,  List<MonthlySnapshot> monthlySnapshots,  List<ChargingLog> chargingLogs)?  $default,) {final _that = this;
 switch (_that) {
 case _PayoffDataBundle() when $default != null:
-return $default(_that.loanConfig,_that.interestRates,_that.cardInstallments,_that.transactions,_that.savingsLogs,_that.monthlySnapshots);case _:
+return $default(_that.loanConfig,_that.interestRates,_that.cardInstallments,_that.transactions,_that.savingsLogs,_that.monthlySnapshots,_that.chargingLogs);case _:
   return null;
 
 }
@@ -226,7 +227,7 @@ return $default(_that.loanConfig,_that.interestRates,_that.cardInstallments,_tha
 
 
 class _PayoffDataBundle implements PayoffDataBundle {
-  const _PayoffDataBundle({required this.loanConfig,  List<InterestRateSchedule> interestRates = const [],  List<CardInstallment> cardInstallments = const [],  List<TransactionRecord> transactions = const [],  List<SavingsLog> savingsLogs = const [],  List<MonthlySnapshot> monthlySnapshots = const []}): _interestRates = interestRates,_cardInstallments = cardInstallments,_transactions = transactions,_savingsLogs = savingsLogs,_monthlySnapshots = monthlySnapshots;
+  const _PayoffDataBundle({required this.loanConfig,  List<InterestRateSchedule> interestRates = const [],  List<CardInstallment> cardInstallments = const [],  List<TransactionRecord> transactions = const [],  List<SavingsLog> savingsLogs = const [],  List<MonthlySnapshot> monthlySnapshots = const [],  List<ChargingLog> chargingLogs = const []}): _interestRates = interestRates,_cardInstallments = cardInstallments,_transactions = transactions,_savingsLogs = savingsLogs,_monthlySnapshots = monthlySnapshots,_chargingLogs = chargingLogs;
   
 
 @override final  LoanConfig loanConfig;
@@ -265,6 +266,13 @@ class _PayoffDataBundle implements PayoffDataBundle {
   return EqualUnmodifiableListView(_monthlySnapshots);
 }
 
+ final  List<ChargingLog> _chargingLogs;
+@override@JsonKey() List<ChargingLog> get chargingLogs {
+  if (_chargingLogs is EqualUnmodifiableListView) return _chargingLogs;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_chargingLogs);
+}
+
 
 /// Create a copy of PayoffDataBundle
 /// with the given fields replaced by the non-null parameter values.
@@ -276,18 +284,18 @@ _$PayoffDataBundleCopyWith<_PayoffDataBundle> get copyWith => __$PayoffDataBundl
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PayoffDataBundle&&(identical(other.loanConfig, loanConfig) || other.loanConfig == loanConfig)&&const DeepCollectionEquality().equals(other.interestRates, _interestRates)&&const DeepCollectionEquality().equals(other.cardInstallments, _cardInstallments)&&const DeepCollectionEquality().equals(other.transactions, _transactions)&&const DeepCollectionEquality().equals(other.savingsLogs, _savingsLogs)&&const DeepCollectionEquality().equals(other.monthlySnapshots, _monthlySnapshots));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PayoffDataBundle&&(identical(other.loanConfig, loanConfig) || other.loanConfig == loanConfig)&&const DeepCollectionEquality().equals(other.interestRates, _interestRates)&&const DeepCollectionEquality().equals(other.cardInstallments, _cardInstallments)&&const DeepCollectionEquality().equals(other.transactions, _transactions)&&const DeepCollectionEquality().equals(other.savingsLogs, _savingsLogs)&&const DeepCollectionEquality().equals(other.monthlySnapshots, _monthlySnapshots)&&const DeepCollectionEquality().equals(other.chargingLogs, _chargingLogs));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,loanConfig,const DeepCollectionEquality().hash(_interestRates),const DeepCollectionEquality().hash(_cardInstallments),const DeepCollectionEquality().hash(_transactions),const DeepCollectionEquality().hash(_savingsLogs),const DeepCollectionEquality().hash(_monthlySnapshots));
+    return Object.hash(runtimeType,loanConfig,const DeepCollectionEquality().hash(_interestRates),const DeepCollectionEquality().hash(_cardInstallments),const DeepCollectionEquality().hash(_transactions),const DeepCollectionEquality().hash(_savingsLogs),const DeepCollectionEquality().hash(_monthlySnapshots),const DeepCollectionEquality().hash(_chargingLogs));
 }
 
 @override
 String toString() {
-    return 'PayoffDataBundle(loanConfig: $loanConfig, interestRates: $interestRates, cardInstallments: $cardInstallments, transactions: $transactions, savingsLogs: $savingsLogs, monthlySnapshots: $monthlySnapshots)';
+    return 'PayoffDataBundle(loanConfig: $loanConfig, interestRates: $interestRates, cardInstallments: $cardInstallments, transactions: $transactions, savingsLogs: $savingsLogs, monthlySnapshots: $monthlySnapshots, chargingLogs: $chargingLogs)';
 }
 
 
@@ -298,7 +306,7 @@ abstract mixin class _$PayoffDataBundleCopyWith<$Res> implements $PayoffDataBund
   factory _$PayoffDataBundleCopyWith(_PayoffDataBundle value, $Res Function(_PayoffDataBundle) _then) = __$PayoffDataBundleCopyWithImpl;
 @override @useResult
 $Res call({
- LoanConfig loanConfig, List<InterestRateSchedule> interestRates, List<CardInstallment> cardInstallments, List<TransactionRecord> transactions, List<SavingsLog> savingsLogs, List<MonthlySnapshot> monthlySnapshots
+ LoanConfig loanConfig, List<InterestRateSchedule> interestRates, List<CardInstallment> cardInstallments, List<TransactionRecord> transactions, List<SavingsLog> savingsLogs, List<MonthlySnapshot> monthlySnapshots, List<ChargingLog> chargingLogs
 });
 
 
@@ -315,7 +323,7 @@ class __$PayoffDataBundleCopyWithImpl<$Res>
 
 /// Create a copy of PayoffDataBundle
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? loanConfig = null,Object? interestRates = null,Object? cardInstallments = null,Object? transactions = null,Object? savingsLogs = null,Object? monthlySnapshots = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? loanConfig = null,Object? interestRates = null,Object? cardInstallments = null,Object? transactions = null,Object? savingsLogs = null,Object? monthlySnapshots = null,Object? chargingLogs = null,}) {
   return _then(_PayoffDataBundle(
 loanConfig: null == loanConfig ? _self.loanConfig : loanConfig // ignore: cast_nullable_to_non_nullable
 as LoanConfig,interestRates: null == interestRates ? _self._interestRates : interestRates // ignore: cast_nullable_to_non_nullable
@@ -323,7 +331,8 @@ as List<InterestRateSchedule>,cardInstallments: null == cardInstallments ? _self
 as List<CardInstallment>,transactions: null == transactions ? _self._transactions : transactions // ignore: cast_nullable_to_non_nullable
 as List<TransactionRecord>,savingsLogs: null == savingsLogs ? _self._savingsLogs : savingsLogs // ignore: cast_nullable_to_non_nullable
 as List<SavingsLog>,monthlySnapshots: null == monthlySnapshots ? _self._monthlySnapshots : monthlySnapshots // ignore: cast_nullable_to_non_nullable
-as List<MonthlySnapshot>,
+as List<MonthlySnapshot>,chargingLogs: null == chargingLogs ? _self._chargingLogs : chargingLogs // ignore: cast_nullable_to_non_nullable
+as List<ChargingLog>,
   ));
 }
 

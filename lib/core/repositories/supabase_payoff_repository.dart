@@ -79,6 +79,7 @@ class SupabasePayoffRepository implements PayoffRepository {
           .select()
           .eq('user_id', userId)
           .order('month_key', ascending: true),
+      _loadChargingLogsSafe(userId),
     ]);
 
     final bundle = PayoffDataBundle(
@@ -88,6 +89,7 @@ class SupabasePayoffRepository implements PayoffRepository {
       transactions: results[2].map(TransactionRecord.fromJson).toList(),
       savingsLogs: results[3].map(SavingsLog.fromJson).toList(),
       monthlySnapshots: results[4].map(MonthlySnapshot.fromJson).toList(),
+      chargingLogs: results[5].map(ChargingLog.fromJson).toList(),
     );
 
     _cached = bundle;
@@ -200,6 +202,71 @@ class SupabasePayoffRepository implements PayoffRepository {
   Future<void> deleteSavingsLog(String id) async {
     await _client.from('savings_logs').delete().eq('id', id);
     await loadBundle();
+  }
+
+  @override
+  Future<void> addChargingLog(ChargingLog log) async {
+    final userId = _requireUserId;
+    final id = log.id.isEmpty ? _uuid.v4() : log.id;
+    String? linkedTxId = log.transactionId;
+
+    if (log.cost > 0 && linkedTxId == null) {
+      final txId = _uuid.v4();
+      final typeLabel = log.chargeType == ChargeType.ac ? 'AC' : 'DC';
+      final suffix = log.note.trim().isNotEmpty ? ' · ${log.note.trim()}' : '';
+      final tx = TransactionRecord(
+        id: txId,
+        userId: userId,
+        date: log.date,
+        type: TransactionType.expense,
+        category: 'Sạc điện',
+        amount: log.cost,
+        note: 'Sạc $typeLabel ${log.startPercent}%→${log.endPercent}%$suffix',
+      );
+      await _client.from('transactions').insert(tx.toJson());
+      linkedTxId = txId;
+    }
+
+    final normalized = log.copyWith(
+      id: id,
+      userId: userId,
+      transactionId: linkedTxId,
+      createdAt: (log.createdAt ?? DateTime.now()).toUtc(),
+    );
+    await _client.from('charging_logs').insert(normalized.toJson());
+    await loadBundle();
+  }
+
+  @override
+  Future<void> deleteChargingLog(
+    String id, {
+    String? linkedTransactionId,
+  }) async {
+    await _client.from('charging_logs').delete().eq('id', id);
+    if (linkedTransactionId != null && linkedTransactionId.isNotEmpty) {
+      await _client.from('transactions').delete().eq('id', linkedTransactionId);
+    }
+    await loadBundle();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadChargingLogsSafe(
+    String userId,
+  ) async {
+    try {
+      final rows = await _client
+          .from('charging_logs')
+          .select()
+          .eq('user_id', userId)
+          .order('date', ascending: false)
+          .order('created_at', ascending: false);
+      return List<Map<String, dynamic>>.from(rows);
+    } on PostgrestException catch (error) {
+      // Allow existing deployments to run before the charging_logs migration is applied.
+      if (error.code == 'PGRST205' || error.code == '42P01') {
+        return const [];
+      }
+      rethrow;
+    }
   }
 
   @override

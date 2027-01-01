@@ -17,6 +17,7 @@ abstract class MonthlyScheduleItem with _$MonthlyScheduleItem {
     required double cardConversionFeePayment,
     required double maintenanceCost,
     required double bodyInsuranceCost,
+    @Default(0.0) double extraRecurringCost,
     required double totalRequiredPayment,
     required double grossIncome,
     required double taxAmount,

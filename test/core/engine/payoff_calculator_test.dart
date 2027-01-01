@@ -590,5 +590,79 @@ void main() {
         expect(projection.monthlySchedule.last.remainingDebt, 0.0);
       },
     );
+
+    test(
+      '12. Recurring monthly/yearly costs spread yearly /12 & respect startMonth',
+      () {
+        final loan = buildDefaultLoan().copyWith(
+          recurringCosts: const [
+            RecurringCostItem(
+              id: 'rc-y',
+              name: 'Phí đường bộ',
+              amount: 1200000,
+              frequency: CostFrequency.yearly,
+              startMonth: 1,
+            ),
+            RecurringCostItem(
+              id: 'rc-m',
+              name: 'Gửi xe',
+              amount: 500000,
+              frequency: CostFrequency.monthly,
+              startMonth: 3,
+            ),
+          ],
+        );
+
+        final base = calculator.calculate(
+          loanConfig: buildDefaultLoan(),
+          interestRates: buildDefaultRates(),
+          cardInstallments: buildDefaultCards(),
+          asOfDate: DateTime(2026, 12, 5),
+        );
+        final withCosts = calculator.calculate(
+          loanConfig: loan,
+          interestRates: buildDefaultRates(),
+          cardInstallments: buildDefaultCards(),
+          asOfDate: DateTime(2026, 12, 5),
+        );
+
+        final m1Base = base.monthlySchedule[0];
+        final m1 = withCosts.monthlySchedule[0];
+        expect(m1.extraRecurringCost, closeTo(100000.0, 0.01));
+        expect(
+          m1.totalRequiredPayment,
+          closeTo(m1Base.totalRequiredPayment + 100000.0, 0.01),
+        );
+
+        final m3Base = base.monthlySchedule[2];
+        final m3 = withCosts.monthlySchedule[2];
+        expect(m3.extraRecurringCost, closeTo(600000.0, 0.01));
+        expect(
+          m3.totalRequiredPayment,
+          closeTo(m3Base.totalRequiredPayment + 600000.0, 0.01),
+        );
+
+        // JSON snake_case roundtrip for LoanConfig.recurringCosts and ChargingLog
+        final loanJson = loan.toJson();
+        expect(loanJson['recurring_costs'], isA<List<dynamic>>());
+        expect(LoanConfig.fromJson(loanJson), loan);
+
+        final charge = ChargingLog(
+          id: 'ch-1',
+          userId: 'u1',
+          date: DateTime(2026, 12, 30),
+          startPercent: 20,
+          endPercent: 85,
+          chargeType: ChargeType.ac,
+          cost: 0,
+          note: 'V-Green',
+        );
+        final chargeJson = charge.toJson();
+        expect(chargeJson['start_percent'], 20);
+        expect(chargeJson['end_percent'], 85);
+        expect(chargeJson['charge_type'], 'ac');
+        expect(ChargingLog.fromJson(chargeJson), charge);
+      },
+    );
   });
 }

@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../core/models/recurring_cost_item.dart';
+
 part 'loan_setup_state.freezed.dart';
 
 @freezed
@@ -29,8 +31,11 @@ abstract class LoanSetupState with _$LoanSetupState {
     @Default(0.0) double feeYear4Plus,
     @Default(0.0) double taxRate,
     @Default(0.0) double monthlyMaintenance,
+    @Default(CostFrequency.monthly) CostFrequency maintenanceFrequency,
     @Default(0.0) double bodyInsuranceMonthly,
+    @Default(CostFrequency.yearly) CostFrequency bodyInsuranceFrequency,
     @Default(25) int bodyInsuranceStartMonth,
+    @Default([]) List<RecurringCostItem> recurringCosts,
     @Default(false) bool hasCardInstallment,
     @Default('') String cardName,
     @Default(0.0) double cardTotalAmount,

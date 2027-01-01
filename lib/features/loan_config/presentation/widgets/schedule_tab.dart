@@ -215,7 +215,9 @@ class _ScheduleTabState extends State<ScheduleTab> {
                         _MetricPair(
                           leftLabel: 'Chi phí xe',
                           leftValue: AppFormatters.formatVnd(
-                            item.maintenanceCost + item.bodyInsuranceCost,
+                            item.maintenanceCost +
+                                item.bodyInsuranceCost +
+                                item.extraRecurringCost,
                           ),
                           rightLabel: 'Để dành tháng',
                           rightValue: AppFormatters.formatVnd(

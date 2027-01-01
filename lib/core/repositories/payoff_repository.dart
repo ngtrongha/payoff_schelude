@@ -29,6 +29,9 @@ abstract class PayoffRepository {
   Future<void> addSavingsLog(SavingsLog log);
   Future<void> deleteSavingsLog(String id);
 
+  Future<void> addChargingLog(ChargingLog log);
+  Future<void> deleteChargingLog(String id, {String? linkedTransactionId});
+
   /// Records a deposit or withdrawal delta so the fund matches [targetBalance].
   Future<void> reconcileSavingsBalance({
     required double currentBalance,

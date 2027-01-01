@@ -257,6 +257,12 @@ class PayoffCalculator {
       final bodyInsuranceCost = m >= loanConfig.bodyInsuranceStartMonth
           ? loanConfig.bodyInsuranceMonthly
           : 0.0;
+      double extraRecurringCost = 0.0;
+      for (final cost in loanConfig.recurringCosts) {
+        if (m >= cost.startMonth) {
+          extraRecurringCost += cost.monthlyEquivalent;
+        }
+      }
 
       final totalRequiredPayment =
           principalPayment +
@@ -264,7 +270,8 @@ class PayoffCalculator {
           cardInstallmentPayment +
           cardConversionFeePayment +
           maintenanceCost +
-          bodyInsuranceCost;
+          bodyInsuranceCost +
+          extraRecurringCost;
 
       // 3. Update Lump-Sum Payoff Fund for month m.
       double grossIncome = 0.0;
@@ -382,6 +389,7 @@ class PayoffCalculator {
           cardConversionFeePayment: cardConversionFeePayment,
           maintenanceCost: maintenanceCost,
           bodyInsuranceCost: bodyInsuranceCost,
+          extraRecurringCost: extraRecurringCost,
           totalRequiredPayment: totalRequiredPayment,
           grossIncome: grossIncome,
           taxAmount: taxAmount,

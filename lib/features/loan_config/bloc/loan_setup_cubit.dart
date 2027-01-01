@@ -124,9 +124,31 @@ class LoanSetupCubit extends Cubit<LoanSetupState> {
     ),
   );
 
+  void updateMaintenanceFrequency(CostFrequency frequency) => emit(
+    state.copyWith(maintenanceFrequency: frequency, errorMessage: null),
+  );
+
   void updateBodyInsuranceMonthly(double value) => emit(
     state.copyWith(
       bodyInsuranceMonthly: value < 0 ? 0.0 : value,
+      errorMessage: null,
+    ),
+  );
+
+  void updateBodyInsuranceFrequency(CostFrequency frequency) => emit(
+    state.copyWith(bodyInsuranceFrequency: frequency, errorMessage: null),
+  );
+
+  void addRecurringCost(RecurringCostItem item) => emit(
+    state.copyWith(
+      recurringCosts: [...state.recurringCosts, item],
+      errorMessage: null,
+    ),
+  );
+
+  void removeRecurringCost(String id) => emit(
+    state.copyWith(
+      recurringCosts: state.recurringCosts.where((e) => e.id != id).toList(),
       errorMessage: null,
     ),
   );
@@ -283,6 +305,15 @@ class LoanSetupCubit extends Cubit<LoanSetupState> {
           ),
       ];
 
+      final normalizedMaintenance =
+          state.maintenanceFrequency == CostFrequency.yearly
+              ? state.monthlyMaintenance / 12.0
+              : state.monthlyMaintenance;
+      final normalizedBodyInsurance =
+          state.bodyInsuranceFrequency == CostFrequency.yearly
+              ? state.bodyInsuranceMonthly / 12.0
+              : state.bodyInsuranceMonthly;
+
       final loanConfig = LoanConfig(
         id: loanId,
         userId: _userId,
@@ -291,13 +322,14 @@ class LoanSetupCubit extends Cubit<LoanSetupState> {
         termMonths: term,
         prepaymentFeeRules: rules,
         startDate: state.startDate,
-        monthlyMaintenance: state.monthlyMaintenance,
-        bodyInsuranceMonthly: state.bodyInsuranceMonthly,
+        monthlyMaintenance: normalizedMaintenance,
+        bodyInsuranceMonthly: normalizedBodyInsurance,
         bodyInsuranceStartMonth: state.bodyInsuranceStartMonth,
         taxRate: state.taxRate,
         savingsInterestRate: state.savingsInterestRate,
         initialSavings: state.initialSavings,
         expectedMonthlyNetIncome: state.expectedMonthlyNetIncome,
+        recurringCosts: state.recurringCosts,
       );
 
       final sortedDrafts = [...state.interestRates]

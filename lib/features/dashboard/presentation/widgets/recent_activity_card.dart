@@ -23,7 +23,7 @@ class RecentActivityCard extends StatelessWidget {
       for (final log in bundle.savingsLogs)
         _ActivityEntry(
           id: log.id,
-          isSavings: true,
+          kind: _ActivityKind.savings,
           isPositive: log.type != SavingsLogType.withdraw,
           title: switch (log.type) {
             SavingsLogType.deposit => 'Nạp vào Quỹ để dành',
@@ -40,7 +40,7 @@ class RecentActivityCard extends StatelessWidget {
       for (final tx in bundle.transactions)
         _ActivityEntry(
           id: tx.id,
-          isSavings: false,
+          kind: _ActivityKind.transaction,
           isPositive: tx.type == TransactionType.income,
           title: tx.category,
           subtitle: tx.note.isEmpty
@@ -50,6 +50,22 @@ class RecentActivityCard extends StatelessWidget {
           signedAmount:
               tx.type == TransactionType.income ? tx.amount : -tx.amount,
         ),
+      for (final log in bundle.chargingLogs)
+        if (log.transactionId == null)
+          _ActivityEntry(
+            id: log.id,
+            kind: _ActivityKind.charging,
+            isPositive: true,
+            title:
+                'Sạc ${log.chargeType == ChargeType.ac ? 'AC' : 'DC'} ${log.startPercent}%→${log.endPercent}%',
+            subtitle: log.note.isEmpty
+                ? AppFormatters.formatDate(log.date)
+                : '${AppFormatters.formatDate(log.date)} · ${log.note}',
+            date: log.date,
+            signedAmount: 0,
+            amountOverride: 'Miễn phí',
+            linkedTransactionId: log.transactionId,
+          ),
     ]..sort((a, b) => b.date.compareTo(a.date));
 
     final visible = entries.take(6).toList();
@@ -119,7 +135,7 @@ class RecentActivityCard extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: const Text('Xóa bản ghi'),
         content: Text(
-          'Xóa "${entry.title}" (${AppFormatters.formatVnd(entry.signedAmount.abs())}) và tính lại ngày sạch nợ?',
+          'Xóa "${entry.title}" (${entry.amountOverride ?? AppFormatters.formatVnd(entry.signedAmount.abs())}) và cập nhật dữ liệu?',
         ),
         actions: [
           TextButton(
@@ -136,10 +152,18 @@ class RecentActivityCard extends StatelessWidget {
 
     if (confirmed == true && context.mounted) {
       final bloc = context.read<DashboardBloc>();
-      if (entry.isSavings) {
-        bloc.add(DashboardEvent.deleteSavingsLog(entry.id));
-      } else {
-        bloc.add(DashboardEvent.deleteTransaction(entry.id));
+      switch (entry.kind) {
+        case _ActivityKind.savings:
+          bloc.add(DashboardEvent.deleteSavingsLog(entry.id));
+        case _ActivityKind.transaction:
+          bloc.add(DashboardEvent.deleteTransaction(entry.id));
+        case _ActivityKind.charging:
+          bloc.add(
+            DashboardEvent.deleteChargingLog(
+              entry.id,
+              linkedTransactionId: entry.linkedTransactionId,
+            ),
+          );
       }
     }
   }
@@ -160,13 +184,19 @@ class _ActivityRow extends StatelessWidget {
     return Row(
       children: [
         Icon(
-          entry.isSavings
-              ? LucideIcons.wallet
-              : (entry.isPositive
-                    ? LucideIcons.arrowDownLeft
-                    : LucideIcons.arrowUpRight),
+          switch (entry.kind) {
+            _ActivityKind.savings => LucideIcons.wallet,
+            _ActivityKind.charging => LucideIcons.batteryCharging,
+            _ActivityKind.transaction =>
+              entry.isPositive
+                  ? LucideIcons.arrowDownLeft
+                  : LucideIcons.arrowUpRight,
+          },
           size: 16,
-          color: entry.isSavings ? palette.accent : palette.textSecondary,
+          color: entry.kind == _ActivityKind.savings ||
+                  entry.kind == _ActivityKind.charging
+              ? palette.accent
+              : palette.textSecondary,
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -195,7 +225,8 @@ class _ActivityRow extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Text(
-          AppFormatters.formatVnd(entry.signedAmount, includeSign: true),
+          entry.amountOverride ??
+              AppFormatters.formatVnd(entry.signedAmount, includeSign: true),
           style: AppTypography.mono(
             context,
             fontSize: 13,
@@ -215,22 +246,28 @@ class _ActivityRow extends StatelessWidget {
   }
 }
 
+enum _ActivityKind { savings, transaction, charging }
+
 class _ActivityEntry {
   const _ActivityEntry({
     required this.id,
-    required this.isSavings,
+    required this.kind,
     required this.isPositive,
     required this.title,
     required this.subtitle,
     required this.date,
     required this.signedAmount,
+    this.amountOverride,
+    this.linkedTransactionId,
   });
 
   final String id;
-  final bool isSavings;
+  final _ActivityKind kind;
   final bool isPositive;
   final String title;
   final String subtitle;
   final DateTime date;
   final double signedAmount;
+  final String? amountOverride;
+  final String? linkedTransactionId;
 }

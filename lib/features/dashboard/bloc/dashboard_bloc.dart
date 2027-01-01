@@ -76,6 +76,16 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           emit(state.copyWith(errorMessage: error.toString()));
         }
       },
+      deleteChargingLog: (id, linkedTransactionId) async {
+        try {
+          await _repository.deleteChargingLog(
+            id,
+            linkedTransactionId: linkedTransactionId,
+          );
+        } catch (error) {
+          emit(state.copyWith(errorMessage: error.toString()));
+        }
+      },
     );
   }
 

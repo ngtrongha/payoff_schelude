@@ -2,7 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
 
+import '../../../core/constants/default_seed_constants.dart';
+import '../../../core/models/recurring_cost_item.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
@@ -596,20 +599,64 @@ class _LoanSetupPageState extends State<LoanSetupPage> {
                   double.tryParse(v.replaceAll(',', '.')) ?? 0.0,
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Chi phí nuôi xe cố định',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                  _SetupFrequencyToggle(
+                    value: state.maintenanceFrequency,
+                    onChanged: cubit.updateMaintenanceFrequency,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
               TextField(
                 controller: _maintenanceCtrl,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                  labelText: 'Chi phí nuôi xe cố định/tháng (VNĐ)',
+                decoration: InputDecoration(
+                  labelText: state.maintenanceFrequency == CostFrequency.yearly
+                      ? 'Nuôi xe cố định/năm (VNĐ)'
+                      : 'Nuôi xe cố định/tháng (VNĐ)',
                   hintText: '0 nếu không có',
                 ),
                 onChanged: (v) => cubit.updateMonthlyMaintenance(
                   double.tryParse(v) ?? 0.0,
                 ),
               ),
-              const SizedBox(height: 10),
+              if (state.maintenanceFrequency == CostFrequency.yearly &&
+                  state.monthlyMaintenance > 0) ...[
+                const SizedBox(height: 4),
+                Text(
+                  '= ${AppFormatters.formatVnd(state.monthlyMaintenance / 12)}/tháng',
+                  style: AppTypography.mono(
+                    context,
+                    fontSize: 11,
+                    color: palette.accent,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Bảo hiểm thân vỏ',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                  _SetupFrequencyToggle(
+                    value: state.bodyInsuranceFrequency,
+                    onChanged: cubit.updateBodyInsuranceFrequency,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
               Row(
                 children: [
                   Expanded(
@@ -618,8 +665,11 @@ class _LoanSetupPageState extends State<LoanSetupPage> {
                       controller: _bodyInsuranceCtrl,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      decoration: const InputDecoration(
-                        labelText: 'BH thân vỏ/tháng (VNĐ)',
+                      decoration: InputDecoration(
+                        labelText:
+                            state.bodyInsuranceFrequency == CostFrequency.yearly
+                                ? 'BH thân vỏ/năm (VNĐ)'
+                                : 'BH thân vỏ/tháng (VNĐ)',
                         hintText: '0',
                       ),
                       onChanged: (v) => cubit.updateBodyInsuranceMonthly(
@@ -643,6 +693,77 @@ class _LoanSetupPageState extends State<LoanSetupPage> {
                   ),
                 ],
               ),
+              if (state.bodyInsuranceFrequency == CostFrequency.yearly &&
+                  state.bodyInsuranceMonthly > 0) ...[
+                const SizedBox(height: 4),
+                Text(
+                  '= ${AppFormatters.formatVnd(state.bodyInsuranceMonthly / 12)}/tháng',
+                  style: AppTypography.mono(
+                    context,
+                    fontSize: 11,
+                    color: palette.accent,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Chi phí định kỳ khác (Đăng kiểm, Phí đường bộ...)',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => _showAddRecurringCostDialog(context, cubit),
+                    icon: Icon(LucideIcons.plus, size: 14, color: palette.accent),
+                    label: Text(
+                      'Thêm',
+                      style: TextStyle(fontSize: 12, color: palette.accent),
+                    ),
+                  ),
+                ],
+              ),
+              for (final cost in state.recurringCosts)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: palette.raised,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: palette.hairline),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          cost.frequency == CostFrequency.yearly
+                              ? '${cost.name} · ${AppFormatters.formatVnd(cost.amount)}/năm (~${AppFormatters.formatVnd(cost.monthlyEquivalent)}/T)'
+                              : '${cost.name} · ${AppFormatters.formatVnd(cost.amount)}/T',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => cubit.removeRecurringCost(cost.id),
+                        icon: Icon(
+                          LucideIcons.trash2,
+                          size: 14,
+                          color: palette.textMuted,
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 32,
+                          minHeight: 32,
+                        ),
+                        padding: EdgeInsets.zero,
+                      ),
+                    ],
+                  ),
+                ),
             ],
           ),
         ),
@@ -966,6 +1087,178 @@ class _SummaryLine extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _SetupFrequencyToggle extends StatelessWidget {
+  const _SetupFrequencyToggle({required this.value, required this.onChanged});
+
+  final CostFrequency value;
+  final ValueChanged<CostFrequency> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    Widget chip(String label, CostFrequency freq) {
+      final selected = value == freq;
+      return InkWell(
+        onTap: () => onChanged(freq),
+        borderRadius: BorderRadius.circular(6),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: selected ? palette.card : Colors.transparent,
+            borderRadius: BorderRadius.circular(6),
+            border: selected ? Border.all(color: palette.hairline) : null,
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
+              color: selected ? palette.textPrimary : palette.textMuted,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: palette.raised,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: palette.hairline),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          chip('Tháng', CostFrequency.monthly),
+          chip('Năm', CostFrequency.yearly),
+        ],
+      ),
+    );
+  }
+}
+
+extension _LoanSetupRecurringDialog on _LoanSetupPageState {
+  Future<void> _showAddRecurringCostDialog(
+    BuildContext context,
+    LoanSetupCubit cubit,
+  ) async {
+    final nameCtrl = TextEditingController();
+    final amountCtrl = TextEditingController();
+    final startMonthCtrl = TextEditingController(text: '1');
+    var frequency = CostFrequency.yearly;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Thêm chi phí định kỳ'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final preset
+                        in DefaultSeedConstants.recurringCostPresets)
+                      ActionChip(
+                        label: Text(
+                          preset.name,
+                          style: const TextStyle(fontSize: 11),
+                        ),
+                        onPressed: () {
+                          nameCtrl.text = preset.name;
+                          amountCtrl.text = preset.amount.round().toString();
+                          setDialogState(() {
+                            frequency = preset.isYearly
+                                ? CostFrequency.yearly
+                                : CostFrequency.monthly;
+                          });
+                        },
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Tên chi phí',
+                    hintText: 'Ví dụ: Đăng kiểm',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text('Chu kỳ', style: TextStyle(fontSize: 12)),
+                    ),
+                    _SetupFrequencyToggle(
+                      value: frequency,
+                      onChanged: (next) =>
+                          setDialogState(() => frequency = next),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: amountCtrl,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(
+                    labelText: frequency == CostFrequency.yearly
+                        ? 'Số tiền / năm (VNĐ)'
+                        : 'Số tiền / tháng (VNĐ)',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: startMonthCtrl,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: const InputDecoration(
+                    labelText: 'Áp dụng từ tháng',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Hủy'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final name = nameCtrl.text.trim();
+                final amt = double.tryParse(amountCtrl.text) ?? 0.0;
+                final startM = (int.tryParse(startMonthCtrl.text) ?? 1).clamp(
+                  1,
+                  240,
+                );
+                if (name.isEmpty || amt <= 0) return;
+                cubit.addRecurringCost(
+                  RecurringCostItem(
+                    id: const Uuid().v4(),
+                    name: name,
+                    amount: amt,
+                    frequency: frequency,
+                    startMonth: startM,
+                  ),
+                );
+                Navigator.of(ctx).pop();
+              },
+              child: const Text('Thêm'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

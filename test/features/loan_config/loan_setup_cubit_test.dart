@@ -1,3 +1,4 @@
+import 'package:car_payoff_tracker/core/models/recurring_cost_item.dart';
 import 'package:car_payoff_tracker/features/loan_config/bloc/loan_setup_cubit.dart';
 import 'package:car_payoff_tracker/features/loan_config/bloc/loan_setup_state.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,6 +55,50 @@ void main() {
       expect(loaded.loanConfig.initialSavings, 25000000);
       expect(loaded.interestRates.single.annualRate, 9.8);
       expect(loaded.cardInstallments, isEmpty);
+
+      await cubit.close();
+      await repo.dispose();
+    });
+
+    test('converts yearly maintenance & insurance /12 and persists recurringCosts',
+        () async {
+      final repo = FakePayoffRepository();
+      final cubit = LoanSetupCubit(
+        repository: repo,
+        userId: 'user-1',
+        now: DateTime(2026, 12, 5),
+      );
+
+      cubit.updateVehicleName('Limo Green');
+      cubit.updatePrincipal(468000000);
+      cubit.updateTermMonths(96);
+      cubit.nextStep();
+      cubit.updateRateMilestone(
+        0,
+        const RateMilestoneDraft(effectiveMonth: 1, annualRate: 11.0),
+      );
+      cubit.nextStep();
+
+      cubit.updateMaintenanceFrequency(CostFrequency.yearly);
+      cubit.updateMonthlyMaintenance(12000000);
+      cubit.updateBodyInsuranceFrequency(CostFrequency.yearly);
+      cubit.updateBodyInsuranceMonthly(10200000);
+      cubit.addRecurringCost(
+        const RecurringCostItem(
+          id: 'rc-1',
+          name: 'Đăng kiểm',
+          amount: 340000,
+          frequency: CostFrequency.yearly,
+        ),
+      );
+
+      final ok = await cubit.submit();
+      expect(ok, isTrue);
+
+      final loaded = (await repo.loadBundle())!;
+      expect(loaded.loanConfig.monthlyMaintenance, closeTo(1000000, 0.01));
+      expect(loaded.loanConfig.bodyInsuranceMonthly, closeTo(850000, 0.01));
+      expect(loaded.loanConfig.recurringCosts.single.name, 'Đăng kiểm');
 
       await cubit.close();
       await repo.dispose();

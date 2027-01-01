@@ -1,8 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../constants/default_seed_constants.dart';
+import 'free_charging_program.dart';
 import 'json_converters.dart';
 import 'prepayment_fee_rule.dart';
+import 'recurring_cost_item.dart';
 
 part 'loan_config.freezed.dart';
 part 'loan_config.g.dart';
@@ -29,6 +31,8 @@ abstract class LoanConfig with _$LoanConfig {
     @SafeDoubleConverter()
     @Default(22000000.0)
     double expectedMonthlyNetIncome,
+    @Default([]) List<RecurringCostItem> recurringCosts,
+    @Default([]) List<FreeChargingProgram> freeChargingPrograms,
   }) = _LoanConfig;
 
   factory LoanConfig.fromJson(Map<String, dynamic> json) =>

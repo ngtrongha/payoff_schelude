@@ -35,34 +35,49 @@ _LoanConfig _$LoanConfigFromJson(Map<String, dynamic> json) => _LoanConfig(
       : const SafeDoubleConverter().fromJson(
           json['expected_monthly_net_income'],
         ),
+  recurringCosts:
+      (json['recurring_costs'] as List<dynamic>?)
+          ?.map((e) => RecurringCostItem.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  freeChargingPrograms:
+      (json['free_charging_programs'] as List<dynamic>?)
+          ?.map((e) => FreeChargingProgram.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
 );
 
-Map<String, dynamic> _$LoanConfigToJson(_LoanConfig instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'user_id': instance.userId,
-      'vehicle_name': instance.vehicleName,
-      'principal': const SafeDoubleConverter().toJson(instance.principal),
-      'term_months': instance.termMonths,
-      'prepayment_fee_rules': instance.prepaymentFeeRules
-          .map((e) => e.toJson())
-          .toList(),
-      'start_date': const DateOnlyConverter().toJson(instance.startDate),
-      'monthly_maintenance': const SafeDoubleConverter().toJson(
-        instance.monthlyMaintenance,
-      ),
-      'body_insurance_monthly': const SafeDoubleConverter().toJson(
-        instance.bodyInsuranceMonthly,
-      ),
-      'body_insurance_start_month': instance.bodyInsuranceStartMonth,
-      'tax_rate': const SafeDoubleConverter().toJson(instance.taxRate),
-      'savings_interest_rate': const SafeDoubleConverter().toJson(
-        instance.savingsInterestRate,
-      ),
-      'initial_savings': const SafeDoubleConverter().toJson(
-        instance.initialSavings,
-      ),
-      'expected_monthly_net_income': const SafeDoubleConverter().toJson(
-        instance.expectedMonthlyNetIncome,
-      ),
-    };
+Map<String, dynamic> _$LoanConfigToJson(
+  _LoanConfig instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'user_id': instance.userId,
+  'vehicle_name': instance.vehicleName,
+  'principal': const SafeDoubleConverter().toJson(instance.principal),
+  'term_months': instance.termMonths,
+  'prepayment_fee_rules': instance.prepaymentFeeRules
+      .map((e) => e.toJson())
+      .toList(),
+  'start_date': const DateOnlyConverter().toJson(instance.startDate),
+  'monthly_maintenance': const SafeDoubleConverter().toJson(
+    instance.monthlyMaintenance,
+  ),
+  'body_insurance_monthly': const SafeDoubleConverter().toJson(
+    instance.bodyInsuranceMonthly,
+  ),
+  'body_insurance_start_month': instance.bodyInsuranceStartMonth,
+  'tax_rate': const SafeDoubleConverter().toJson(instance.taxRate),
+  'savings_interest_rate': const SafeDoubleConverter().toJson(
+    instance.savingsInterestRate,
+  ),
+  'initial_savings': const SafeDoubleConverter().toJson(
+    instance.initialSavings,
+  ),
+  'expected_monthly_net_income': const SafeDoubleConverter().toJson(
+    instance.expectedMonthlyNetIncome,
+  ),
+  'recurring_costs': instance.recurringCosts.map((e) => e.toJson()).toList(),
+  'free_charging_programs': instance.freeChargingPrograms
+      .map((e) => e.toJson())
+      .toList(),
+};

@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'card_installment.dart';
+import 'charging_log.dart';
 import 'interest_rate_schedule.dart';
 import 'loan_config.dart';
 import 'monthly_snapshot.dart';
@@ -19,5 +20,6 @@ abstract class PayoffDataBundle with _$PayoffDataBundle {
     @Default([]) List<TransactionRecord> transactions,
     @Default([]) List<SavingsLog> savingsLogs,
     @Default([]) List<MonthlySnapshot> monthlySnapshots,
+    @Default([]) List<ChargingLog> chargingLogs,
   }) = _PayoffDataBundle;
 }

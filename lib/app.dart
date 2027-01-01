@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/repositories/payoff_repository.dart';
+import 'core/services/app_update_service.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_cubit.dart';
 import 'core/widgets/app_bottom_nav.dart';
+import 'core/widgets/app_update_dialog.dart';
 import 'features/auth/bloc/auth_bloc.dart';
 import 'features/auth/bloc/auth_event.dart';
 import 'features/auth/bloc/auth_state.dart';
@@ -30,44 +32,53 @@ class CarPayoffApp extends StatelessWidget {
     required this.authGateway,
     required this.repository,
     this.prefs,
+    this.updateService,
   });
 
   final AuthGateway authGateway;
   final PayoffRepository repository;
   final SharedPreferences? prefs;
+  final AppUpdateService? updateService;
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (_) => ThemeCubit(prefs)),
-        BlocProvider(
-          create: (_) => AuthBloc(
-            authGateway: authGateway,
-            repository: repository,
-          )..add(const AuthEvent.started()),
+    return RepositoryProvider<AppUpdateService?>.value(
+      value: updateService,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => ThemeCubit(prefs)),
+          BlocProvider(
+            create: (_) => AuthBloc(
+              authGateway: authGateway,
+              repository: repository,
+            )..add(const AuthEvent.started()),
+          ),
+        ],
+        child: BlocBuilder<ThemeCubit, ThemeMode>(
+          builder: (context, themeMode) {
+            return MaterialApp(
+              title: 'Sạch Nợ Xe',
+              debugShowCheckedModeBanner: false,
+              themeMode: themeMode,
+              theme: AppTheme.light(),
+              darkTheme: AppTheme.dark(),
+              home: _AuthGate(
+                repository: repository,
+                updateService: updateService,
+              ),
+            );
+          },
         ),
-      ],
-      child: BlocBuilder<ThemeCubit, ThemeMode>(
-        builder: (context, themeMode) {
-          return MaterialApp(
-            title: 'Sạch Nợ Xe',
-            debugShowCheckedModeBanner: false,
-            themeMode: themeMode,
-            theme: AppTheme.light(),
-            darkTheme: AppTheme.dark(),
-            home: _AuthGate(repository: repository),
-          );
-        },
       ),
     );
   }
 }
 
 class _AuthGate extends StatelessWidget {
-  const _AuthGate({required this.repository});
+  const _AuthGate({required this.repository, this.updateService});
 
   final PayoffRepository repository;
+  final AppUpdateService? updateService;
 
   @override
   Widget build(BuildContext context) {
@@ -98,6 +109,7 @@ class _AuthGate extends StatelessWidget {
               child: _AuthenticatedShell(
                 repository: repository,
                 userId: userId,
+                updateService: updateService,
               ),
             );
         }
@@ -110,10 +122,12 @@ class _AuthenticatedShell extends StatefulWidget {
   const _AuthenticatedShell({
     required this.repository,
     required this.userId,
+    this.updateService,
   });
 
   final PayoffRepository repository;
   final String userId;
+  final AppUpdateService? updateService;
 
   @override
   State<_AuthenticatedShell> createState() => _AuthenticatedShellState();
@@ -121,6 +135,37 @@ class _AuthenticatedShell extends StatefulWidget {
 
 class _AuthenticatedShellState extends State<_AuthenticatedShell> {
   int _selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final service = widget.updateService;
+    if (service != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _checkForUpdateSilently(service);
+      });
+    }
+  }
+
+  Future<void> _checkForUpdateSilently(AppUpdateService service) async {
+    try {
+      final info = await service.checkForUpdate();
+      if (!mounted ||
+          info == null ||
+          !info.hasUpdate ||
+          service.isTagSkipped(info.tagName)) {
+        return;
+      }
+      await AppUpdateDialog.show(
+        context,
+        info: info,
+        updateService: service,
+        allowSkipVersion: true,
+      );
+    } catch (_) {
+      // Ignore silent startup check failures (offline / rate limit).
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

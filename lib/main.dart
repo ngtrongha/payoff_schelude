@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'core/config/supabase_config.dart';
 import 'core/repositories/supabase_payoff_repository.dart';
+import 'core/services/app_update_service.dart';
 import 'features/auth/data/auth_gateway.dart';
 
 Future<void> main() async {
@@ -25,6 +26,7 @@ Future<void> main() async {
       authGateway: authGateway,
       repository: repository,
       prefs: prefs,
+      updateService: AppUpdateService(prefs: prefs),
     ),
   );
 }

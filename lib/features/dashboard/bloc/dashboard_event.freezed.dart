@@ -56,7 +56,7 @@ extension DashboardEventPatterns on DashboardEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Started value)?  started,TResult Function( _BundleUpdated value)?  bundleUpdated,TResult Function( _Refreshed value)?  refreshed,TResult Function( _DeleteTransaction value)?  deleteTransaction,TResult Function( _DeleteSavingsLog value)?  deleteSavingsLog,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Started value)?  started,TResult Function( _BundleUpdated value)?  bundleUpdated,TResult Function( _Refreshed value)?  refreshed,TResult Function( _DeleteTransaction value)?  deleteTransaction,TResult Function( _DeleteSavingsLog value)?  deleteSavingsLog,TResult Function( _DeleteChargingLog value)?  deleteChargingLog,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _Started() when started != null:
@@ -64,7 +64,8 @@ return started(_that);case _BundleUpdated() when bundleUpdated != null:
 return bundleUpdated(_that);case _Refreshed() when refreshed != null:
 return refreshed(_that);case _DeleteTransaction() when deleteTransaction != null:
 return deleteTransaction(_that);case _DeleteSavingsLog() when deleteSavingsLog != null:
-return deleteSavingsLog(_that);case _:
+return deleteSavingsLog(_that);case _DeleteChargingLog() when deleteChargingLog != null:
+return deleteChargingLog(_that);case _:
   return orElse();
 
 }
@@ -82,7 +83,7 @@ return deleteSavingsLog(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Started value)  started,required TResult Function( _BundleUpdated value)  bundleUpdated,required TResult Function( _Refreshed value)  refreshed,required TResult Function( _DeleteTransaction value)  deleteTransaction,required TResult Function( _DeleteSavingsLog value)  deleteSavingsLog,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Started value)  started,required TResult Function( _BundleUpdated value)  bundleUpdated,required TResult Function( _Refreshed value)  refreshed,required TResult Function( _DeleteTransaction value)  deleteTransaction,required TResult Function( _DeleteSavingsLog value)  deleteSavingsLog,required TResult Function( _DeleteChargingLog value)  deleteChargingLog,}){
 final _that = this;
 switch (_that) {
 case _Started():
@@ -90,7 +91,8 @@ return started(_that);case _BundleUpdated():
 return bundleUpdated(_that);case _Refreshed():
 return refreshed(_that);case _DeleteTransaction():
 return deleteTransaction(_that);case _DeleteSavingsLog():
-return deleteSavingsLog(_that);}
+return deleteSavingsLog(_that);case _DeleteChargingLog():
+return deleteChargingLog(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -104,7 +106,7 @@ return deleteSavingsLog(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Started value)?  started,TResult? Function( _BundleUpdated value)?  bundleUpdated,TResult? Function( _Refreshed value)?  refreshed,TResult? Function( _DeleteTransaction value)?  deleteTransaction,TResult? Function( _DeleteSavingsLog value)?  deleteSavingsLog,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Started value)?  started,TResult? Function( _BundleUpdated value)?  bundleUpdated,TResult? Function( _Refreshed value)?  refreshed,TResult? Function( _DeleteTransaction value)?  deleteTransaction,TResult? Function( _DeleteSavingsLog value)?  deleteSavingsLog,TResult? Function( _DeleteChargingLog value)?  deleteChargingLog,}){
 final _that = this;
 switch (_that) {
 case _Started() when started != null:
@@ -112,7 +114,8 @@ return started(_that);case _BundleUpdated() when bundleUpdated != null:
 return bundleUpdated(_that);case _Refreshed() when refreshed != null:
 return refreshed(_that);case _DeleteTransaction() when deleteTransaction != null:
 return deleteTransaction(_that);case _DeleteSavingsLog() when deleteSavingsLog != null:
-return deleteSavingsLog(_that);case _:
+return deleteSavingsLog(_that);case _DeleteChargingLog() when deleteChargingLog != null:
+return deleteChargingLog(_that);case _:
   return null;
 
 }
@@ -129,14 +132,15 @@ return deleteSavingsLog(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( PayoffDataBundle? bundle)?  bundleUpdated,TResult Function()?  refreshed,TResult Function( String id)?  deleteTransaction,TResult Function( String id)?  deleteSavingsLog,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( PayoffDataBundle? bundle)?  bundleUpdated,TResult Function()?  refreshed,TResult Function( String id)?  deleteTransaction,TResult Function( String id)?  deleteSavingsLog,TResult Function( String id,  String? linkedTransactionId)?  deleteChargingLog,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Started() when started != null:
 return started();case _BundleUpdated() when bundleUpdated != null:
 return bundleUpdated(_that.bundle);case _Refreshed() when refreshed != null:
 return refreshed();case _DeleteTransaction() when deleteTransaction != null:
 return deleteTransaction(_that.id);case _DeleteSavingsLog() when deleteSavingsLog != null:
-return deleteSavingsLog(_that.id);case _:
+return deleteSavingsLog(_that.id);case _DeleteChargingLog() when deleteChargingLog != null:
+return deleteChargingLog(_that.id,_that.linkedTransactionId);case _:
   return orElse();
 
 }
@@ -154,14 +158,15 @@ return deleteSavingsLog(_that.id);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( PayoffDataBundle? bundle)  bundleUpdated,required TResult Function()  refreshed,required TResult Function( String id)  deleteTransaction,required TResult Function( String id)  deleteSavingsLog,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( PayoffDataBundle? bundle)  bundleUpdated,required TResult Function()  refreshed,required TResult Function( String id)  deleteTransaction,required TResult Function( String id)  deleteSavingsLog,required TResult Function( String id,  String? linkedTransactionId)  deleteChargingLog,}) {final _that = this;
 switch (_that) {
 case _Started():
 return started();case _BundleUpdated():
 return bundleUpdated(_that.bundle);case _Refreshed():
 return refreshed();case _DeleteTransaction():
 return deleteTransaction(_that.id);case _DeleteSavingsLog():
-return deleteSavingsLog(_that.id);}
+return deleteSavingsLog(_that.id);case _DeleteChargingLog():
+return deleteChargingLog(_that.id,_that.linkedTransactionId);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -175,14 +180,15 @@ return deleteSavingsLog(_that.id);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( PayoffDataBundle? bundle)?  bundleUpdated,TResult? Function()?  refreshed,TResult? Function( String id)?  deleteTransaction,TResult? Function( String id)?  deleteSavingsLog,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( PayoffDataBundle? bundle)?  bundleUpdated,TResult? Function()?  refreshed,TResult? Function( String id)?  deleteTransaction,TResult? Function( String id)?  deleteSavingsLog,TResult? Function( String id,  String? linkedTransactionId)?  deleteChargingLog,}) {final _that = this;
 switch (_that) {
 case _Started() when started != null:
 return started();case _BundleUpdated() when bundleUpdated != null:
 return bundleUpdated(_that.bundle);case _Refreshed() when refreshed != null:
 return refreshed();case _DeleteTransaction() when deleteTransaction != null:
 return deleteTransaction(_that.id);case _DeleteSavingsLog() when deleteSavingsLog != null:
-return deleteSavingsLog(_that.id);case _:
+return deleteSavingsLog(_that.id);case _DeleteChargingLog() when deleteChargingLog != null:
+return deleteChargingLog(_that.id,_that.linkedTransactionId);case _:
   return null;
 
 }
@@ -464,6 +470,76 @@ class __$DeleteSavingsLogCopyWithImpl<$Res>
   return _then(_DeleteSavingsLog(
 null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _DeleteChargingLog implements DashboardEvent {
+  const _DeleteChargingLog(this.id, {this.linkedTransactionId});
+  
+
+ final  String id;
+ final  String? linkedTransactionId;
+
+/// Create a copy of DashboardEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DeleteChargingLogCopyWith<_DeleteChargingLog> get copyWith => __$DeleteChargingLogCopyWithImpl<_DeleteChargingLog>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeleteChargingLog&&(identical(other.id, id) || other.id == id)&&(identical(other.linkedTransactionId, linkedTransactionId) || other.linkedTransactionId == linkedTransactionId));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,linkedTransactionId);
+}
+
+@override
+String toString() {
+    return 'DashboardEvent.deleteChargingLog(id: $id, linkedTransactionId: $linkedTransactionId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DeleteChargingLogCopyWith<$Res> implements $DashboardEventCopyWith<$Res> {
+  factory _$DeleteChargingLogCopyWith(_DeleteChargingLog value, $Res Function(_DeleteChargingLog) _then) = __$DeleteChargingLogCopyWithImpl;
+@useResult
+$Res call({
+ String id, String? linkedTransactionId
+});
+
+
+
+
+}
+/// @nodoc
+class __$DeleteChargingLogCopyWithImpl<$Res>
+    implements _$DeleteChargingLogCopyWith<$Res> {
+  __$DeleteChargingLogCopyWithImpl(this._self, this._then);
+
+  final _DeleteChargingLog _self;
+  final $Res Function(_DeleteChargingLog) _then;
+
+/// Create a copy of DashboardEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? id = null,Object? linkedTransactionId = freezed,}) {
+  return _then(_DeleteChargingLog(
+null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,linkedTransactionId: freezed == linkedTransactionId ? _self.linkedTransactionId : linkedTransactionId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

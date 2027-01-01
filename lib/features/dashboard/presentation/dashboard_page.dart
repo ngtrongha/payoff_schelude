@@ -6,11 +6,14 @@ import '../../../core/repositories/payoff_repository.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_cubit.dart';
+import '../../loan_config/bloc/loan_config_bloc.dart';
+import '../../loan_config/bloc/loan_config_event.dart';
 import '../../savings/bloc/savings_state.dart';
 import '../../transactions/presentation/quick_log_bottom_sheet.dart';
 import '../bloc/dashboard_bloc.dart';
 import '../bloc/dashboard_event.dart';
 import '../bloc/dashboard_state.dart';
+import 'widgets/battery_advisor_card.dart';
 import 'widgets/convergence_chart_card.dart';
 import 'widgets/hero_payoff_card.dart';
 import 'widgets/monthly_cashflow_card.dart';
@@ -164,6 +167,28 @@ class DashboardPage extends StatelessWidget {
                         projection: projection,
                         referenceDate: now,
                         hasActiveCard: bundle.cardInstallments.isNotEmpty,
+                      ),
+                      const SizedBox(height: 12),
+                      BatteryAdvisorCard(
+                        chargingLogs: bundle.chargingLogs,
+                        referenceDate: now,
+                        freeChargingPrograms:
+                            bundle.loanConfig.freeChargingPrograms,
+                        onProgramsChanged: (programs) =>
+                            context.read<LoanConfigBloc>().add(
+                              LoanConfigEvent.updateLoanConfig(
+                                bundle.loanConfig.copyWith(
+                                  freeChargingPrograms: programs,
+                                ),
+                              ),
+                            ),
+                        onLogCharge: () => QuickLogBottomSheet.show(
+                          context,
+                          repository: repository,
+                          bundle: bundle,
+                          projection: projection,
+                          initialTabIndex: 2,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       ConvergenceChartCard(projection: projection),
